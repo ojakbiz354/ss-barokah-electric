@@ -16,10 +16,11 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="has-dock">
-  <!-- Inline SVG Symbols -->
+  <!-- Inline Modern SVG Icon Sprite (Fresh, Emoji-Free) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!-- Brand & Toggle -->
     <symbol id="i-panel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/>
+      <rect x="3" y="3" width="18" height="18" rx="4"/><line x1="9" y1="3" x2="9" y2="21"/>
     </symbol>
     <symbol id="i-bolt" viewBox="0 0 24 24" fill="currentColor">
       <path d="M13.5 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13.5 2Z"/>
@@ -35,29 +36,73 @@
     <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
     </symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
+    </symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+    </symbol>
+
+    <!-- Comms -->
     <symbol id="i-wa" viewBox="0 0 24 24" fill="currentColor">
       <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.01c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.91-1.26-4.81-4.19-4.96-4.38-.14-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.27-.29.58-.36.78-.36.19 0 .39.01.56.01.18.01.42-.07.66.5.24.58.82 2.01.9 2.16.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.76 1.26 1.64 2.04 1.13 1 2.08 1.31 2.37 1.46.29.14.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.14.49.22.56.34.07.12.07.7-.17 1.38z"/>
     </symbol>
     <symbol id="i-phone" viewBox="0 0 24 24" fill="currentColor">
       <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/>
     </symbol>
-    <symbol id="i-phone-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-    </symbol>
+
+    <!-- Fresh Modern Navigation Icons (Sidebar + Mobile Liquid Glass Pill) -->
     <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+      <path d="M4 3.5A1.5 1.5 0 0 1 5.5 2h9.88a1.5 1.5 0 0 1 1.06.44l3.12 3.12a1.5 1.5 0 0 1 .44 1.06V20.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20.5v-17Z"/>
+      <path d="M14 2.5V7h4.5"/><path d="M8 12h8"/><path d="M8 16h5"/>
+    </symbol>
+    <symbol id="i-phone-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="3" width="16" height="18" rx="4"/><circle cx="12" cy="9.5" r="2.75"/><path d="M7.5 17.5a4.5 4.5 0 0 1 9 0"/>
     </symbol>
     <symbol id="i-photo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+      <rect x="3" y="4" width="18" height="16" rx="3.5"/><circle cx="8.75" cy="9.25" r="1.5" fill="currentColor" stroke="none"/><path d="M21 15.5l-4.6-4.6a1.5 1.5 0 0 0-2.12 0L6.5 18.7"/>
     </symbol>
     <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+      <path d="M12 2.6l2.82 5.72 6.31.92-4.57 4.45 1.08 6.29L12 17.01l-5.64 2.97 1.08-6.29-4.57-4.45 6.31-.92L12 2.6Z"/>
     </symbol>
     <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/>
+      <circle cx="9" cy="7" r="2.5" fill="currentColor"/><circle cx="15" cy="17" r="2.5" fill="currentColor"/>
     </symbol>
     <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+      <path d="M10 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><line x1="21" y1="12" x2="9" y2="12"/>
+    </symbol>
+
+    <!-- Action & Control Icons (Zero Emoji) -->
+    <symbol id="i-edit-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+    </symbol>
+    <symbol id="i-file-view" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><circle cx="12" cy="14" r="2.2"/><path d="M8.5 14c1-2.2 6-2.2 7 0"/>
+    </symbol>
+    <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+    </symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/>
+    </symbol>
+    <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><polyline points="12 7 12 12 15.5 14"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+    </symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
     </symbol>
   </svg>
 
@@ -103,9 +148,9 @@
               Anda memerlukan perkhidmatan elektrik? Sila hubungi SS BAROKAH ELECTRIC untuk dapatkan bantuan.
             </p>
             <div class="service-pillars" aria-label="Bidang perkhidmatan utama">
-              <span class="pillar-tag primary">⚡ Electrical Works</span>
-              <span class="pillar-tag">❄️ Aircond · Servis &amp; Pasang</span>
-              <span class="pillar-tag">🏗️ Construction &amp; Renovation</span>
+              <span class="pillar-tag primary"><svg class="ico-sm" aria-hidden="true"><use href="#i-bolt"/></svg>Electrical Works</span>
+              <span class="pillar-tag"><svg class="ico-sm" aria-hidden="true"><use href="#i-wind"/></svg>Aircond · Servis &amp; Pasang</span>
+              <span class="pillar-tag"><svg class="ico-sm" aria-hidden="true"><use href="#i-layers"/></svg>Construction &amp; Renovation</span>
             </div>
             <a href="#ulasan" class="proof-link" id="hero-proof-link">
               <span class="stars" aria-hidden="true">★★★★★</span>
@@ -208,7 +253,7 @@
     <div class="dock" id="mobile-dock" aria-label="Tindakan pantas telefon">
       <a href="https://wa.me/60125753177" target="_blank" rel="noopener noreferrer" class="dock-wa" id="dock-wa-btn">
         <svg aria-hidden="true"><use href="#i-wa"/></svg>
-        <span id="dock-wa-label">WhatsApp sekarang untuk dapatkan bantuan.</span>
+        <span id="dock-wa-label">WhatsApp Sekarang</span>
       </a>
       <a href="tel:+60125753177" class="dock-call" id="dock-call-btn" aria-label="Telefon 012-575 3177">
         <svg aria-hidden="true"><use href="#i-phone"/></svg>
@@ -236,7 +281,9 @@
     <!-- Dark Navy Login Screen -->
     <div id="admin-login-screen" class="admin-login-screen no-print">
       <div class="admin-login-top">
-        <button type="button" class="login-back-glass" id="login-back-btn">‹ Kembali ke Halaman Utama</button>
+        <button type="button" class="login-back-glass" id="login-back-btn">
+          <svg class="ico-sm" aria-hidden="true"><use href="#i-arrow-left"/></svg>Kembali ke Halaman Utama
+        </button>
         <span style="font-size:12px;font-weight:800;letter-spacing:0.12em;color:rgba(255,255,255,0.85);text-transform:uppercase;">PORTAL PENGURUSAN</span>
       </div>
       <div class="admin-login-body">
@@ -265,6 +312,13 @@
                 <button type="button" class="pw-eye" id="toggle-pw-btn">Lihat</button>
               </div>
             </div>
+            <label class="remember-row" for="admin-remember-chk">
+              <input type="checkbox" id="admin-remember-chk" checked>
+              <span class="remember-box" aria-hidden="true">
+                <svg><use href="#i-check"/></svg>
+              </span>
+              <span class="remember-text">Ingat saya di peranti ini</span>
+            </label>
             <p id="admin-login-error" style="color:var(--danger);font-size:13px;font-weight:700;margin:0;display:none;"></p>
             <button type="submit" class="pill-btn navy" style="width:100%;padding:13px 18px;font-size:15px;border-radius:12px;">Masuk ke Portal Admin</button>
           </form>
@@ -361,28 +415,34 @@
           <section class="admin-panel active" id="panel-dokumen">
             <div class="doc-action-bar no-print">
               <div class="doc-action-row">
-                <button type="button" class="pill-btn amber" id="subview-editor-btn">Editor &amp; Pratinjau</button>
-                <button type="button" class="pill-btn" id="subview-history-btn">Riwayat Dokumen (<span id="history-count">1</span>)</button>
-                <button type="button" class="pill-btn" id="new-inv-btn">+ Invois Baru</button>
-                <button type="button" class="pill-btn" id="new-qt-btn">+ Quotation Baru</button>
+                <button type="button" class="pill-btn amber" id="subview-editor-btn"><svg class="ico-btn" aria-hidden="true"><use href="#i-edit-doc"/></svg><span>Editor &amp; Pratinjau</span></button>
+                <button type="button" class="pill-btn" id="subview-history-btn"><svg class="ico-btn" aria-hidden="true"><use href="#i-history"/></svg><span>Riwayat (<span id="history-count">1</span>)</span></button>
+                <button type="button" class="pill-btn" id="new-inv-btn"><svg class="ico-btn" aria-hidden="true"><use href="#i-plus"/></svg><span>Invois Baru</span></button>
+                <button type="button" class="pill-btn" id="new-qt-btn"><svg class="ico-btn" aria-hidden="true"><use href="#i-plus"/></svg><span>Quotation Baru</span></button>
               </div>
               <div class="doc-action-row" id="editor-actions-bar">
-                <button type="button" class="pill-btn navy" id="save-doc-btn">Simpan</button>
-                <button type="button" class="pill-btn green" id="wa-doc-btn">Kirim WhatsApp</button>
-                <button type="button" class="pill-btn navy" id="print-doc-btn">Cetak / PDF</button>
+                <button type="button" class="pill-btn navy" id="save-doc-btn"><svg class="ico-btn" aria-hidden="true"><use href="#i-save"/></svg><span>Simpan</span></button>
+                <button type="button" class="pill-btn green" id="wa-doc-btn"><svg class="ico-btn" aria-hidden="true"><use href="#i-wa"/></svg><span>WhatsApp</span></button>
+                <button type="button" class="pill-btn navy" id="print-doc-btn"><svg class="ico-btn" aria-hidden="true"><use href="#i-printer"/></svg><span>Cetak / PDF</span></button>
               </div>
             </div>
 
-            <!-- Compact View Switcher (Half-Screen PC <= 960px & Mobile) -->
-            <div class="compact-doc-switch no-print" id="compact-doc-switch" role="tablist" aria-label="Tukar Editor dan Pratinjau A4">
-              <button type="button" class="cdoc-btn active" data-compact-target="editor" role="tab" aria-selected="true">📝 Editor (1–4)</button>
-              <button type="button" class="cdoc-btn" data-compact-target="preview" role="tab" aria-selected="false">📄 Lihat Pratinjau A4</button>
+            <!-- Compact View Switcher (Half-Screen PC <= 960px & Mobile) with Sliding Pill -->
+            <div class="compact-doc-switch no-print" id="compact-doc-switch" role="tablist" aria-label="Tukar Editor dan Pratinjau A4" data-active-idx="0">
+              <span class="cdoc-slider" aria-hidden="true"></span>
+              <button type="button" class="cdoc-btn active" data-compact-target="editor" role="tab" aria-selected="true">
+                <svg class="ico-btn" aria-hidden="true"><use href="#i-edit-doc"/></svg><span>Editor (1–4)</span>
+              </button>
+              <button type="button" class="cdoc-btn" data-compact-target="preview" role="tab" aria-selected="false">
+                <svg class="ico-btn" aria-hidden="true"><use href="#i-file-view"/></svg><span>Pratinjau A4</span>
+              </button>
             </div>
 
             <div id="doc-editor-subview" class="doc-split-grid" data-compact-view="editor">
               <!-- Setup D: Clean 4-Tab Stepper Editor (35%) -->
               <div class="stepper-card no-print">
-                <div class="stepper-tabs" role="tablist" aria-label="Langkah editor dokumen">
+                <div class="stepper-tabs" id="stepper-tabs" role="tablist" aria-label="Langkah editor dokumen" data-active-step="0">
+                  <span class="step-slider" aria-hidden="true"></span>
                   <button type="button" class="step-tab active" data-step="0" role="tab" aria-selected="true">1. Info</button>
                   <button type="button" class="step-tab" data-step="1" role="tab" aria-selected="false">2. Klien</button>
                   <button type="button" class="step-tab" data-step="2" role="tab" aria-selected="false">3. Item <span class="step-count" id="step-item-count">3</span></button>
@@ -394,7 +454,8 @@
                   <div class="step-pane active" id="step-pane-0">
                     <div class="admin-card-head">
                       <h3 class="admin-card-title">Jenis &amp; Info Dokumen</h3>
-                      <div class="seg-toggle" role="group" aria-label="Jenis dokumen">
+                      <div class="seg-toggle" id="doc-seg-toggle" role="group" aria-label="Jenis dokumen" data-active-idx="0">
+                        <span class="seg-slider" aria-hidden="true"></span>
                         <button type="button" class="seg-btn active" id="seg-inv-btn" data-doctype="INVOICE">INVOICE</button>
                         <button type="button" class="seg-btn" id="seg-qt-btn" data-doctype="QUOTATION">QUOTATION</button>
                       </div>
@@ -507,9 +568,13 @@
                 </div>
 
                 <div class="stepper-footer">
-                  <button type="button" class="pill-btn" id="step-prev-btn" style="padding:7px 13px;font-size:12.5px;">← Sebelum</button>
+                  <button type="button" class="pill-btn" id="step-prev-btn" style="padding:7px 13px;font-size:12.5px;">
+                    <svg class="ico-btn" aria-hidden="true"><use href="#i-arrow-left"/></svg><span>Sebelum</span>
+                  </button>
                   <span class="step-ind" id="step-indicator">Langkah 1 / 4</span>
-                  <button type="button" class="pill-btn navy" id="step-next-btn" style="padding:7px 14px;font-size:12.5px;">Seterusnya →</button>
+                  <button type="button" class="pill-btn navy" id="step-next-btn" style="padding:7px 14px;font-size:12.5px;">
+                    <span>Seterusnya</span><svg class="ico-btn" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                  </button>
                 </div>
               </div>
 
@@ -682,7 +747,8 @@
                 <div class="f-group">
                   <label>Muat Naik Gambar (Telefon / PC)</label>
                   <label class="upload-label" for="work-file-in">
-                    <span id="work-file-lbl">📷 Pilih Gambar dari Peranti</span>
+                    <svg class="ico-btn" aria-hidden="true"><use href="#i-upload"/></svg>
+                    <span id="work-file-lbl">Pilih Gambar dari Peranti</span>
                     <input type="file" id="work-file-in" accept="image/*" style="display:none;">
                   </label>
                 </div>
@@ -695,7 +761,7 @@
                   <input type="text" id="work-caption-in" class="f-input" placeholder="Ringkasan kerja yang dijalankan">
                 </div>
                 <div class="f-group full" style="flex-direction:row;gap:8px;">
-                  <button type="submit" class="pill-btn navy" id="work-submit-btn">+ Tambah Foto</button>
+                  <button type="submit" class="pill-btn navy" id="work-submit-btn"><svg class="ico-btn" aria-hidden="true"><use href="#i-plus"/></svg><span>Tambah Foto</span></button>
                   <button type="button" class="pill-btn" id="work-cancel-btn" style="display:none;">Batal Edit</button>
                 </div>
               </form>
@@ -723,7 +789,7 @@
                   <textarea id="rev-text-in" class="f-textarea" rows="3" placeholder="Teks ulasan Google..." required></textarea>
                 </div>
                 <div class="f-group full" style="flex-direction:row;gap:8px;">
-                  <button type="submit" class="pill-btn navy" id="rev-submit-btn">+ Tambah Ulasan</button>
+                  <button type="submit" class="pill-btn navy" id="rev-submit-btn"><svg class="ico-btn" aria-hidden="true"><use href="#i-plus"/></svg><span>Tambah Ulasan</span></button>
                   <button type="button" class="pill-btn" id="rev-cancel-btn" style="display:none;">Batal Edit</button>
                 </div>
               </form>
@@ -744,7 +810,8 @@
                   <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">Logo ini akan bertukar serta-merta pada Sidebar, Skrin Login, Cetakan A4 Invois &amp; Landing Page.</div>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     <label class="pill-btn navy" for="set-logo-file" style="cursor:pointer;">
-                      📤 Muat Naik Logo (PNG/JPG/SVG)
+                      <svg class="ico-btn" aria-hidden="true"><use href="#i-upload"/></svg>
+                      <span>Muat Naik Logo (PNG/JPG/SVG)</span>
                       <input type="file" id="set-logo-file" accept="image/*" style="display:none;">
                     </label>
                     <button type="button" class="pill-btn" id="btn-reset-logo">Guna Ikon Asal</button>
@@ -754,10 +821,10 @@
               <div class="f-group">
                 <label>Atau Pilih Ikon Siap:</label>
                 <div class="icon-choices" id="icon-choices">
-                  <button type="button" class="icon-choice active" data-icon-key="bulb">💡 Mentol Petir</button>
-                  <button type="button" class="icon-choice" data-icon-key="bolt">⚡ Petir Elektrik</button>
-                  <button type="button" class="icon-choice" data-icon-key="wrench">🔧 Kontraktor</button>
-                  <button type="button" class="icon-choice" data-icon-key="home">🏠 Renovation</button>
+                  <button type="button" class="icon-choice active" data-icon-key="bulb"><svg class="ico-btn" aria-hidden="true"><use href="#i-bulb"/></svg><span>Mentol Petir</span></button>
+                  <button type="button" class="icon-choice" data-icon-key="bolt"><svg class="ico-btn" aria-hidden="true"><use href="#i-bolt"/></svg><span>Petir Elektrik</span></button>
+                  <button type="button" class="icon-choice" data-icon-key="wrench"><svg class="ico-btn" aria-hidden="true"><use href="#i-wrench"/></svg><span>Kontraktor</span></button>
+                  <button type="button" class="icon-choice" data-icon-key="home"><svg class="ico-btn" aria-hidden="true"><use href="#i-home"/></svg><span>Renovation</span></button>
                 </div>
               </div>
             </div>
@@ -820,7 +887,9 @@
                   <input type="password" id="st-admin-pass" class="f-input" placeholder="Password baharu">
                 </div>
                 <div class="f-group full" style="margin-top:4px;">
-                  <button type="submit" class="pill-btn green" style="width:fit-content;padding:11px 24px;">💾 Simpan Semua Tetapan Syarikat</button>
+                  <button type="submit" class="pill-btn green" style="width:fit-content;padding:11px 24px;">
+                    <svg class="ico-btn" aria-hidden="true"><use href="#i-save"/></svg><span>Simpan Semua Tetapan Syarikat</span>
+                  </button>
                 </div>
               </form>
             </div>
@@ -828,21 +897,22 @@
         </div>
       </div>
 
-      <!-- Mobile Floating Bottom Navigation (<1024px) -->
-      <nav class="admin-mobile-bnav no-print" aria-label="Menu mudah alih admin">
-        <button type="button" class="mbnav-btn active" data-admin-tab="dokumen">
+      <!-- Mobile Floating Liquid Glass Bottom Navigation (<= 767px) with Sliding Indicator -->
+      <nav class="admin-mobile-bnav no-print" id="admin-mobile-bnav" aria-label="Menu mudah alih admin" data-active-idx="0">
+        <span class="mbnav-slider" id="mbnav-slider" aria-hidden="true"></span>
+        <button type="button" class="mbnav-btn active" data-admin-tab="dokumen" data-tab-idx="0">
           <svg aria-hidden="true"><use href="#i-doc"/></svg><span>Invois</span>
         </button>
-        <button type="button" class="mbnav-btn" data-admin-tab="profil">
+        <button type="button" class="mbnav-btn" data-admin-tab="profil" data-tab-idx="1">
           <svg aria-hidden="true"><use href="#i-phone-line"/></svg><span>Profil</span>
         </button>
-        <button type="button" class="mbnav-btn" data-admin-tab="kerja">
+        <button type="button" class="mbnav-btn" data-admin-tab="kerja" data-tab-idx="2">
           <svg aria-hidden="true"><use href="#i-photo"/></svg><span>Galeri</span>
         </button>
-        <button type="button" class="mbnav-btn" data-admin-tab="ulasan">
+        <button type="button" class="mbnav-btn" data-admin-tab="ulasan" data-tab-idx="3">
           <svg aria-hidden="true"><use href="#i-star"/></svg><span>Ulasan</span>
         </button>
-        <button type="button" class="mbnav-btn" data-admin-tab="tetapan">
+        <button type="button" class="mbnav-btn" data-admin-tab="tetapan" data-tab-idx="4">
           <svg aria-hidden="true"><use href="#i-gear"/></svg><span>Tetapan</span>
         </button>
       </nav>
@@ -860,7 +930,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite">
     <div class="toast-body">
       <div class="toast-msg-wrap">
-        <span class="toast-check" aria-hidden="true">✓</span>
+        <span class="toast-check" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
         <span id="toast-msg"></span>
       </div>
       <span class="toast-timer">3s</span>

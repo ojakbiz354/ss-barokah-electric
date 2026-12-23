@@ -3,8 +3,10 @@
 
   const STORAGE_KEY = 'ss_barokah_site_state_v3';
   const SESSION_KEY = 'ss_barokah_admin_session_v3';
+  const REMEMBER_KEY = 'ss_barokah_remember_pref_v1';
   const SB_COLLAPSE_KEY = 'ss_barokah_sb_collapsed_v1';
   const DEFAULTS = window.SS_BAROKAH_CONFIG;
+  const TAB_ORDER = ['dokumen', 'profil', 'kerja', 'ulasan', 'tetapan'];
 
   const TAB_META = {
     dokumen: {
@@ -120,14 +122,24 @@
   }
 
   function setEditorStep(idx) {
-    currentStep = Math.max(0, Math.min(3, Number(idx) || 0));
+    const nextIdx = Math.max(0, Math.min(3, Number(idx) || 0));
+    const dirClass = nextIdx < currentStep ? 'slide-left' : 'slide-right';
+    currentStep = nextIdx;
+    const tabBar = document.getElementById('stepper-tabs');
+    if (tabBar) tabBar.dataset.activeStep = String(currentStep);
     document.querySelectorAll('.step-tab').forEach((btn) => {
       const active = Number(btn.dataset.step) === currentStep;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', String(active));
     });
     document.querySelectorAll('.step-pane').forEach((pane, i) => {
-      pane.classList.toggle('active', i === currentStep);
+      const isTarget = i === currentStep;
+      pane.classList.remove('slide-left', 'slide-right');
+      pane.classList.toggle('active', isTarget);
+      if (isTarget) {
+        void pane.offsetWidth;
+        pane.classList.add(dirClass);
+      }
     });
     const ind = document.getElementById('step-indicator');
     if (ind) ind.textContent = `Langkah ${currentStep + 1} / 4`;
@@ -138,7 +150,9 @@
       prev.style.opacity = currentStep === 0 ? '0.45' : '1';
     }
     if (next) {
-      next.textContent = currentStep === 3 ? 'Simpan ✓' : 'Seterusnya →';
+      next.innerHTML = currentStep === 3
+        ? '<svg class="ico-btn" aria-hidden="true"><use href="#i-check"/></svg><span>Simpan</span>'
+        : '<span>Seterusnya</span><svg class="ico-btn" aria-hidden="true"><use href="#i-arrow-right"/></svg>';
       next.classList.toggle('green', currentStep === 3);
       next.classList.toggle('navy', currentStep !== 3);
     }
@@ -443,8 +457,24 @@
   /* ======================================================================
      PORTAL ADMIN (#admin)
      ====================================================================== */
+  function getRememberPref() {
+    try {
+      const raw = localStorage.getItem(REMEMBER_KEY);
+      return raw ? JSON.parse(raw) : { remember: true, email: '' };
+    } catch {
+      return { remember: true, email: '' };
+    }
+  }
+
   function getAdminSession() {
-    try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; }
+    try {
+      const persistent = localStorage.getItem(SESSION_KEY);
+      if (persistent) return JSON.parse(persistent);
+      const temp = sessionStorage.getItem(SESSION_KEY);
+      return temp ? JSON.parse(temp) : null;
+    } catch {
+      return null;
+    }
   }
 
   function openAdminView() {
@@ -489,15 +519,24 @@
     } else {
       loginScreen.style.display = 'flex';
       workspace.classList.remove('active');
-      document.getElementById('admin-email-input').value = state.adminEmail;
+      const pref = getRememberPref();
+      const chk = document.getElementById('admin-remember-chk');
+      if (chk) chk.checked = pref.remember !== false;
+      document.getElementById('admin-email-input').value = pref.remember && pref.email ? pref.email : state.adminEmail;
     }
   }
 
   function setAdminTab(tabId) {
+    const prevIdx = Math.max(0, TAB_ORDER.indexOf(activeAdminTab));
+    const nextIdx = Math.max(0, TAB_ORDER.indexOf(tabId));
+    const dirClass = nextIdx < prevIdx ? 'slide-left' : 'slide-right';
     activeAdminTab = tabId;
     const meta = TAB_META[tabId] || TAB_META.dokumen;
     document.getElementById('admin-page-title').textContent = meta.title;
     document.getElementById('admin-page-desc').textContent = meta.desc;
+
+    const mobNav = document.getElementById('admin-mobile-bnav');
+    if (mobNav) mobNav.dataset.activeIdx = String(nextIdx);
 
     document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
       const active = btn.dataset.adminTab === tabId;
@@ -506,13 +545,21 @@
     });
 
     document.querySelectorAll('.admin-panel').forEach((panel) => {
-      panel.classList.toggle('active', panel.id === `panel-${tabId}`);
+      const isTarget = panel.id === `panel-${tabId}`;
+      panel.classList.remove('slide-left', 'slide-right');
+      panel.classList.toggle('active', isTarget);
+      if (isTarget) {
+        void panel.offsetWidth;
+        panel.classList.add(dirClass);
+      }
     });
   }
 
   function setCompactDocView(target) {
     const grid = document.getElementById('doc-editor-subview');
     if (grid) grid.dataset.compactView = target;
+    const sw = document.getElementById('compact-doc-switch');
+    if (sw) sw.dataset.activeIdx = target === 'preview' ? '1' : '0';
     document.querySelectorAll('[data-compact-target]').forEach((b) => {
       const active = b.dataset.compactTarget === target;
       b.classList.toggle('active', active);
@@ -534,6 +581,8 @@
 
   function hydrateDraftIntoForm() {
     const isInv = draft.doc_type === 'INVOICE';
+    const segWrap = document.getElementById('doc-seg-toggle');
+    if (segWrap) segWrap.dataset.activeIdx = isInv ? '0' : '1';
     document.getElementById('seg-inv-btn').classList.toggle('active', isInv);
     document.getElementById('seg-qt-btn').classList.toggle('active', !isInv);
     document.getElementById('f-doc-no').value = draft.doc_no || '';
@@ -1036,14 +1085,24 @@
       e.preventDefault();
       const email = document.getElementById('admin-email-input').value.trim().toLowerCase();
       const pass = document.getElementById('admin-pass-input').value.trim();
+      const remember = Boolean(document.getElementById('admin-remember-chk')?.checked);
       const err = document.getElementById('admin-login-error');
 
       if (email === state.adminEmail.toLowerCase() && pass === state.adminPassword) {
-        localStorage.setItem(SESSION_KEY, JSON.stringify({ email }));
+        const payload = JSON.stringify({ email, remember });
+        if (remember) {
+          localStorage.setItem(SESSION_KEY, payload);
+          sessionStorage.removeItem(SESSION_KEY);
+          localStorage.setItem(REMEMBER_KEY, JSON.stringify({ remember: true, email }));
+        } else {
+          sessionStorage.setItem(SESSION_KEY, payload);
+          localStorage.removeItem(SESSION_KEY);
+          localStorage.setItem(REMEMBER_KEY, JSON.stringify({ remember: false, email: '' }));
+        }
         err.style.display = 'none';
         document.getElementById('admin-pass-input').value = '';
         syncAdminAuthUI();
-        showToast('Berjaya log masuk Portal Admin.');
+        showToast(remember ? 'Berjaya log masuk (Ingat saya aktif).' : 'Berjaya log masuk untuk sesi ini.');
       } else {
         err.textContent = 'Email atau password tidak tepat. Cuba semula.';
         err.style.display = 'block';
@@ -1053,6 +1112,7 @@
     ['sidebar-logout-btn', 'mob-logout-btn'].forEach((id) => {
       document.getElementById(id).addEventListener('click', () => {
         localStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(SESSION_KEY);
         syncAdminAuthUI();
         showToast('Anda telah keluar akaun.');
       });
@@ -1240,7 +1300,13 @@
       const newMail = document.getElementById('st-admin-mail').value.trim();
       if (newMail) {
         state.adminEmail = newMail;
-        localStorage.setItem(SESSION_KEY, JSON.stringify({ email: newMail }));
+        const cur = getAdminSession();
+        if (localStorage.getItem(SESSION_KEY)) {
+          localStorage.setItem(SESSION_KEY, JSON.stringify({ ...(cur || {}), email: newMail }));
+          localStorage.setItem(REMEMBER_KEY, JSON.stringify({ remember: true, email: newMail }));
+        } else {
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...(cur || {}), email: newMail }));
+        }
         document.getElementById('sidebar-admin-email').textContent = newMail;
       }
       const newPass = document.getElementById('st-admin-pass').value.trim();
@@ -1280,15 +1346,15 @@
     // Galeri Kerja Kami (BM Upload + Edit)
     document.getElementById('work-file-in').addEventListener('change', (e) => {
       const f = e.target.files[0];
-      document.getElementById('work-file-lbl').textContent = f ? `✅ ${f.name}` : '📷 Pilih Gambar dari Peranti';
+      document.getElementById('work-file-lbl').textContent = f ? `Dipilih: ${f.name}` : 'Pilih Gambar dari Peranti';
     });
 
     function resetWorkForm() {
       editWorkId = null;
       document.getElementById('work-form').reset();
-      document.getElementById('work-file-lbl').textContent = '📷 Pilih Gambar dari Peranti';
+      document.getElementById('work-file-lbl').textContent = 'Pilih Gambar dari Peranti';
       document.getElementById('work-form-title').textContent = 'Tambah Foto Galeri Kerja Kami';
-      document.getElementById('work-submit-btn').textContent = '+ Tambah Foto';
+      document.getElementById('work-submit-btn').innerHTML = '<svg class="ico-btn" aria-hidden="true"><use href="#i-plus"/></svg><span>Tambah Foto</span>';
       document.getElementById('work-cancel-btn').style.display = 'none';
     }
     document.getElementById('work-cancel-btn').addEventListener('click', resetWorkForm);
@@ -1342,7 +1408,7 @@
       editRevId = null;
       document.getElementById('review-form').reset();
       document.getElementById('rev-form-title').textContent = 'Tambah Ulasan Pelanggan';
-      document.getElementById('rev-submit-btn').textContent = '+ Tambah Ulasan';
+      document.getElementById('rev-submit-btn').innerHTML = '<svg class="ico-btn" aria-hidden="true"><use href="#i-plus"/></svg><span>Tambah Ulasan</span>';
       document.getElementById('rev-cancel-btn').style.display = 'none';
     }
     document.getElementById('rev-cancel-btn').addEventListener('click', resetRevForm);
