@@ -215,21 +215,27 @@
        PORTAL ADMIN VIEW (#admin) — Sidebar Layout
        ==================================================================== -->
   <div id="admin-view" class="admin-shell" aria-label="Portal Admin SS Barokah">
-    <!-- Login Screen -->
+    <!-- Login Screen (Dark Navy Reference Style) -->
     <div id="admin-login-screen" class="admin-login-screen no-print">
       <div class="admin-login-top">
-        <button type="button" class="pill-btn" id="login-back-btn">← Kembali ke Halaman Utama</button>
-        <span style="font-size:13px;font-weight:700;color:var(--muted);">Portal Pengurusan</span>
+        <button type="button" class="login-back-glass" id="login-back-btn">‹ Kembali ke Halaman Utama</button>
+        <span style="font-size:12px;font-weight:800;letter-spacing:0.12em;color:rgba(255,255,255,0.72);text-transform:uppercase;">PORTAL PENGURUSAN</span>
       </div>
       <div class="admin-login-body">
         <div class="admin-login-card">
           <div class="admin-login-brand">
-            <div class="circle-logo" aria-hidden="true">
+            <div class="login-icon-box" aria-hidden="true">
               <svg><use href="#i-bulb"/></svg>
             </div>
-            <h2>PORTAL ADMIN</h2>
-            <div class="admin-login-sub">SS BAROKAH ELECTRIC</div>
+            <div>
+              <h2>PORTAL ADMIN</h2>
+              <div class="admin-login-sub">SS BAROKAH ELECTRIC</div>
+            </div>
           </div>
+
+          <p class="admin-login-lead">
+            Log masuk untuk membuat Invois &amp; Quotation, serta mengemas kini foto kerja sebenar, ulasan Google dan nombor WhatsApp.
+          </p>
 
           <form id="admin-login-form" style="display:flex;flex-direction:column;gap:14px;">
             <div class="f-group">
@@ -241,16 +247,16 @@
               <input type="password" id="admin-pass-input" class="f-input" placeholder="••••••" autocomplete="current-password" required>
             </div>
             <p id="admin-login-error" style="color:var(--danger);font-size:13px;font-weight:700;margin:0;display:none;"></p>
-            <button type="submit" class="pill-btn navy" style="width:100%;padding:12px 18px;font-size:15px;">Masuk ke Portal Admin</button>
+            <button type="submit" class="pill-btn navy" style="width:100%;padding:13px 18px;font-size:15px;border-radius:12px;">Masuk ke Portal Admin</button>
           </form>
 
           <div class="demo-hint-box">
-            <strong>Log Masuk Lalai:</strong><br>
-            Email: <code>admin@ssbarokah.com</code><br>
-            Password: <code>admin123</code><br>
-            <span style="font-size:12px;opacity:0.85;">(Kata laluan boleh ditukar di tab Profil &amp; WhatsApp)</span>
+            <strong>Akaun Lalai Portal Admin:</strong><br>
+            Email: <code>admin@ssbarokah.com</code> · Password: <code>admin123</code>
           </div>
         </div>
+
+        <div class="admin-login-foot">SS Barokah Electrical Enterprise · Sistem Pengurusan &amp; Invois</div>
       </div>
     </div>
 
