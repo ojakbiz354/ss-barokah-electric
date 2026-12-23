@@ -94,13 +94,54 @@
     return `https://wa.me/${num}?text=${encodeURIComponent(message)}`;
   }
 
+  let currentStep = 0;
+  let lastTotalText = '';
+
   function showToast(msg) {
     const el = document.getElementById('toast');
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add('show');
+    const msgEl = document.getElementById('toast-msg');
+    const fill = document.getElementById('toast-bar-fill');
+    if (!el || !msgEl) return;
+    msgEl.textContent = msg;
+    el.classList.remove('show');
+    if (fill) {
+      fill.classList.remove('running');
+      void fill.offsetWidth;
+    }
+    requestAnimationFrame(() => {
+      el.classList.add('show');
+      if (fill) fill.classList.add('running');
+    });
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    showToast._t = setTimeout(() => {
+      el.classList.remove('show');
+      if (fill) fill.classList.remove('running');
+    }, 2850);
+  }
+
+  function setEditorStep(idx) {
+    currentStep = Math.max(0, Math.min(3, Number(idx) || 0));
+    document.querySelectorAll('.step-tab').forEach((btn) => {
+      const active = Number(btn.dataset.step) === currentStep;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('.step-pane').forEach((pane, i) => {
+      pane.classList.toggle('active', i === currentStep);
+    });
+    const ind = document.getElementById('step-indicator');
+    if (ind) ind.textContent = `Langkah ${currentStep + 1} / 4`;
+    const prev = document.getElementById('step-prev-btn');
+    const next = document.getElementById('step-next-btn');
+    if (prev) {
+      prev.disabled = currentStep === 0;
+      prev.style.opacity = currentStep === 0 ? '0.45' : '1';
+    }
+    if (next) {
+      next.textContent = currentStep === 3 ? 'Simpan ✓' : 'Seterusnya →';
+      next.classList.toggle('green', currentStep === 3);
+      next.classList.toggle('navy', currentStep !== 3);
+    }
   }
 
   function todayISO() {
@@ -607,8 +648,19 @@
       }).join('');
     }
 
+    const countBadge = document.getElementById('step-item-count');
+    if (countBadge) countBadge.textContent = validItems.length;
+
     document.getElementById('p-due-label').textContent = totals.dep > 0 ? 'BALANCE DUE' : (isInv ? 'TOTAL DUE' : 'TOTAL AMOUNT');
-    document.getElementById('p-striped-total').textContent = formatRM(totals.dep > 0 ? totals.balance : totals.grand);
+    const newTotalText = formatRM(totals.dep > 0 ? totals.balance : totals.grand);
+    const totalBox = document.getElementById('p-striped-total');
+    totalBox.textContent = newTotalText;
+    if (lastTotalText && lastTotalText !== newTotalText) {
+      totalBox.classList.remove('pulse');
+      void totalBox.offsetWidth;
+      totalBox.classList.add('pulse');
+    }
+    lastTotalText = newTotalText;
     document.getElementById('p-subtotal').textContent = formatRM(totals.subtotal);
     document.getElementById('p-disc-row').style.display = totals.disc > 0 ? 'flex' : 'none';
     document.getElementById('p-disc-val').textContent = `- ${formatRM(totals.disc)}`;
@@ -719,6 +771,7 @@
 
   function saveCurrentDoc() {
     if (!draft.client_name.trim()) {
+      setEditorStep(1);
       showToast('Sila masukkan Nama Pelanggan terlebih dahulu.');
       document.getElementById('f-client-name').focus();
       return;
@@ -984,6 +1037,19 @@
       btn.addEventListener('click', () => setAdminTab(btn.dataset.adminTab));
     });
 
+    // Setup D Stepper Tabs & Prev/Next
+    document.querySelectorAll('.step-tab').forEach((btn) => {
+      btn.addEventListener('click', () => setEditorStep(Number(btn.dataset.step)));
+    });
+    document.getElementById('step-prev-btn').addEventListener('click', () => {
+      if (currentStep > 0) setEditorStep(currentStep - 1);
+    });
+    document.getElementById('step-next-btn').addEventListener('click', () => {
+      if (currentStep < 3) setEditorStep(currentStep + 1);
+      else saveCurrentDoc();
+    });
+    setEditorStep(0);
+
     // Document Sub-views & Actions
     document.getElementById('subview-editor-btn').addEventListener('click', () => setDocSubView('editor'));
     document.getElementById('subview-history-btn').addEventListener('click', () => {
@@ -997,6 +1063,7 @@
       renderItemsEditor();
       renderA4Preview();
       setDocSubView('editor');
+      setEditorStep(0);
       showToast('Draf Invois baharu dicipta.');
     });
 
@@ -1006,6 +1073,7 @@
       renderItemsEditor();
       renderA4Preview();
       setDocSubView('editor');
+      setEditorStep(0);
       showToast('Draf Quotation baharu dicipta.');
     });
 

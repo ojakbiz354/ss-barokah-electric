@@ -374,116 +374,136 @@
             </div>
 
             <div id="doc-editor-subview" class="doc-split-grid">
-              <div class="no-print">
-                <div class="admin-card">
-                  <div class="admin-card-head">
-                    <h3 class="admin-card-title">1. Jenis &amp; Info Dokumen</h3>
-                    <div class="seg-toggle" role="group" aria-label="Jenis dokumen">
-                      <button type="button" class="seg-btn active" id="seg-inv-btn" data-doctype="INVOICE">INVOICE</button>
-                      <button type="button" class="seg-btn" id="seg-qt-btn" data-doctype="QUOTATION">QUOTATION</button>
+              <!-- Setup D: Clean 4-Tab Stepper Editor (35%) -->
+              <div class="stepper-card no-print">
+                <div class="stepper-tabs" role="tablist" aria-label="Langkah editor dokumen">
+                  <button type="button" class="step-tab active" data-step="0" role="tab" aria-selected="true">1. Info</button>
+                  <button type="button" class="step-tab" data-step="1" role="tab" aria-selected="false">2. Klien</button>
+                  <button type="button" class="step-tab" data-step="2" role="tab" aria-selected="false">3. Item <span class="step-count" id="step-item-count">3</span></button>
+                  <button type="button" class="step-tab" data-step="3" role="tab" aria-selected="false">4. Bayar</button>
+                </div>
+
+                <div class="stepper-body">
+                  <!-- Step 1: Jenis & Info Dokumen -->
+                  <div class="step-pane active" id="step-pane-0">
+                    <div class="admin-card-head">
+                      <h3 class="admin-card-title">Jenis &amp; Info Dokumen</h3>
+                      <div class="seg-toggle" role="group" aria-label="Jenis dokumen">
+                        <button type="button" class="seg-btn active" id="seg-inv-btn" data-doctype="INVOICE">INVOICE</button>
+                        <button type="button" class="seg-btn" id="seg-qt-btn" data-doctype="QUOTATION">QUOTATION</button>
+                      </div>
+                    </div>
+                    <div class="field-grid-2">
+                      <div class="f-group full">
+                        <label for="f-doc-no">No. Dokumen</label>
+                        <input type="text" id="f-doc-no" class="f-input">
+                      </div>
+                      <div class="f-group full">
+                        <label for="f-doc-date">Tarikh Dokumen</label>
+                        <input type="date" id="f-doc-date" class="f-input">
+                      </div>
                     </div>
                   </div>
-                  <div class="field-grid-2">
-                    <div class="f-group">
-                      <label for="f-doc-no">No. Dokumen</label>
-                      <input type="text" id="f-doc-no" class="f-input">
+
+                  <!-- Step 2: Maklumat Pelanggan & Lokasi -->
+                  <div class="step-pane" id="step-pane-1">
+                    <div class="admin-card-head">
+                      <h3 class="admin-card-title">Maklumat Pelanggan</h3>
+                      <button type="button" class="link-amber-btn" id="copy-to-site-btn">Salin ke Lokasi Kerja</button>
                     </div>
-                    <div class="f-group">
-                      <label for="f-doc-date">Tarikh</label>
-                      <input type="date" id="f-doc-date" class="f-input">
+                    <div class="field-grid-2">
+                      <div class="f-group">
+                        <label for="f-client-name">Nama Pelanggan / Syarikat</label>
+                        <input type="text" id="f-client-name" class="f-input" placeholder="Nama Pelanggan / Syarikat">
+                      </div>
+                      <div class="f-group">
+                        <label for="f-client-phone">No. Telefon / WhatsApp</label>
+                        <input type="text" id="f-client-phone" class="f-input" placeholder="019-345 6789">
+                      </div>
+                      <div class="f-group full">
+                        <label for="f-client-addr">Alamat Pelanggan</label>
+                        <textarea id="f-client-addr" class="f-textarea" rows="3" placeholder="Alamat Pelanggan"></textarea>
+                      </div>
+                    </div>
+
+                    <hr class="divider-soft">
+
+                    <div class="field-grid-2">
+                      <div class="f-group">
+                        <label for="f-site-title">Label Lokasi Kerja</label>
+                        <input type="text" id="f-site-title" class="f-input" placeholder="Contoh: RUMAH TERES 2 TINGKAT">
+                      </div>
+                      <div class="f-group">
+                        <label for="f-site-phone">No. Telefon Lokasi</label>
+                        <input type="text" id="f-site-phone" class="f-input" placeholder="019-345 6789">
+                      </div>
+                      <div class="f-group full">
+                        <label for="f-site-addr">Alamat Lokasi Kerja / Premis</label>
+                        <textarea id="f-site-addr" class="f-textarea" rows="3" placeholder="Alamat Lokasi Kerja / Premis"></textarea>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Step 3: Senarai Kerja / Item -->
+                  <div class="step-pane" id="step-pane-2">
+                    <div class="admin-card-head">
+                      <h3 class="admin-card-title">Senarai Kerja / Item</h3>
+                      <button type="button" class="pill-btn navy" id="add-item-btn" style="padding:6px 12px;font-size:12px;">+ Tambah Baris</button>
+                    </div>
+                    <div class="preset-chips" id="preset-chips"></div>
+                    <div id="items-editor-list"></div>
+                  </div>
+
+                  <!-- Step 4: Bayaran, Cukai, Diskaun & Deposit -->
+                  <div class="step-pane" id="step-pane-3">
+                    <div class="admin-card-head">
+                      <h3 class="admin-card-title">Bayaran, Cukai &amp; Terma</h3>
+                    </div>
+                    <div class="field-grid-2">
+                      <div class="f-group">
+                        <label for="f-tax">Cukai / SST (%)</label>
+                        <input type="number" id="f-tax" class="f-input" min="0" max="100" step="0.5" value="0">
+                      </div>
+                      <div class="f-group">
+                        <label for="f-disc">Diskaun (RM)</label>
+                        <input type="number" id="f-disc" class="f-input" min="0" step="1" value="0">
+                      </div>
+                      <div class="f-group">
+                        <label for="f-dep">Deposit Diterima (RM)</label>
+                        <input type="number" id="f-dep" class="f-input" min="0" step="1" value="0">
+                      </div>
+                      <div class="f-group">
+                        <label for="f-bank-name">Nama Bank</label>
+                        <input type="text" id="f-bank-name" class="f-input">
+                      </div>
+                      <div class="f-group">
+                        <label for="f-bank-no">No. Akaun Bank</label>
+                        <input type="text" id="f-bank-no" class="f-input" placeholder="Masukkan No. Akaun Bank">
+                      </div>
+                      <div class="f-group">
+                        <label for="f-bank-owner">Nama Pemilik Akaun</label>
+                        <input type="text" id="f-bank-owner" class="f-input">
+                      </div>
+                      <div class="f-group full">
+                        <label for="f-terms">Terms &amp; Condition</label>
+                        <textarea id="f-terms" class="f-textarea" rows="3"></textarea>
+                      </div>
+                      <div class="f-group">
+                        <label for="f-sign-text">Tanda Tangan</label>
+                        <input type="text" id="f-sign-text" class="f-input">
+                      </div>
+                      <div class="f-group">
+                        <label for="f-manager-name">Nama Pengurus</label>
+                        <input type="text" id="f-manager-name" class="f-input">
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div class="admin-card">
-                  <div class="admin-card-head">
-                    <h3 class="admin-card-title">2. Maklumat Pelanggan</h3>
-                    <button type="button" class="link-amber-btn" id="copy-to-site-btn">Salin ke Lokasi Kerja</button>
-                  </div>
-                  <div class="field-grid-2">
-                    <div class="f-group">
-                      <label for="f-client-name">Nama Pelanggan / Syarikat</label>
-                      <input type="text" id="f-client-name" class="f-input" placeholder="Nama Pelanggan / Syarikat">
-                    </div>
-                    <div class="f-group">
-                      <label for="f-client-phone">No. Telefon / WhatsApp</label>
-                      <input type="text" id="f-client-phone" class="f-input" placeholder="019-345 6789">
-                    </div>
-                    <div class="f-group full">
-                      <label for="f-client-addr">Alamat Pelanggan</label>
-                      <textarea id="f-client-addr" class="f-textarea" rows="3" placeholder="Alamat Pelanggan"></textarea>
-                    </div>
-                  </div>
-
-                  <hr class="divider-soft">
-
-                  <div class="field-grid-2">
-                    <div class="f-group">
-                      <label for="f-site-title">Label Lokasi Kerja</label>
-                      <input type="text" id="f-site-title" class="f-input" placeholder="Contoh: RUMAH TERES 2 TINGKAT">
-                    </div>
-                    <div class="f-group">
-                      <label for="f-site-phone">No. Telefon Lokasi</label>
-                      <input type="text" id="f-site-phone" class="f-input" placeholder="019-345 6789">
-                    </div>
-                    <div class="f-group full">
-                      <label for="f-site-addr">Alamat Lokasi Kerja / Premis</label>
-                      <textarea id="f-site-addr" class="f-textarea" rows="3" placeholder="Alamat Lokasi Kerja / Premis"></textarea>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="admin-card">
-                  <div class="admin-card-head">
-                    <h3 class="admin-card-title">3. Senarai Kerja / Item</h3>
-                    <button type="button" class="pill-btn navy" id="add-item-btn" style="padding:6px 13px;font-size:12px;">+ Tambah Baris</button>
-                  </div>
-                  <div class="preset-chips" id="preset-chips"></div>
-                  <div id="items-editor-list"></div>
-                </div>
-
-                <div class="admin-card">
-                  <div class="admin-card-head">
-                    <h3 class="admin-card-title">4. Bayaran, Cukai, Diskaun &amp; Deposit</h3>
-                  </div>
-                  <div class="field-grid-2">
-                    <div class="f-group">
-                      <label for="f-tax">Cukai / SST (%)</label>
-                      <input type="number" id="f-tax" class="f-input" min="0" max="100" step="0.5" value="0">
-                    </div>
-                    <div class="f-group">
-                      <label for="f-disc">Diskaun (RM)</label>
-                      <input type="number" id="f-disc" class="f-input" min="0" step="1" value="0">
-                    </div>
-                    <div class="f-group">
-                      <label for="f-dep">Deposit Diterima (RM)</label>
-                      <input type="number" id="f-dep" class="f-input" min="0" step="1" value="0">
-                    </div>
-                    <div class="f-group">
-                      <label for="f-bank-name">Nama Bank</label>
-                      <input type="text" id="f-bank-name" class="f-input">
-                    </div>
-                    <div class="f-group">
-                      <label for="f-bank-no">No. Akaun Bank</label>
-                      <input type="text" id="f-bank-no" class="f-input" placeholder="Masukkan No. Akaun Bank">
-                    </div>
-                    <div class="f-group">
-                      <label for="f-bank-owner">Nama Pemilik Akaun</label>
-                      <input type="text" id="f-bank-owner" class="f-input">
-                    </div>
-                    <div class="f-group full">
-                      <label for="f-terms">Terms &amp; Condition</label>
-                      <textarea id="f-terms" class="f-textarea" rows="3"></textarea>
-                    </div>
-                    <div class="f-group">
-                      <label for="f-sign-text">Tanda Tangan</label>
-                      <input type="text" id="f-sign-text" class="f-input">
-                    </div>
-                    <div class="f-group">
-                      <label for="f-manager-name">Nama Pengurus</label>
-                      <input type="text" id="f-manager-name" class="f-input">
-                    </div>
-                  </div>
+                <div class="stepper-footer">
+                  <button type="button" class="pill-btn" id="step-prev-btn" style="padding:7px 13px;font-size:12.5px;">← Sebelum</button>
+                  <span class="step-ind" id="step-indicator">Langkah 1 / 4</span>
+                  <button type="button" class="pill-btn navy" id="step-next-btn" style="padding:7px 14px;font-size:12.5px;">Seterusnya →</button>
                 </div>
               </div>
 
@@ -823,7 +843,17 @@
     </div>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- Notification #4: Toast + Bar Masa (Auto-Dismiss) -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <div class="toast-body">
+      <div class="toast-msg-wrap">
+        <span class="toast-check" aria-hidden="true">✓</span>
+        <span id="toast-msg"></span>
+      </div>
+      <span class="toast-timer">3s</span>
+    </div>
+    <div class="toast-bar"><div class="toast-bar-fill" id="toast-bar-fill"></div></div>
+  </div>
 
   <script src="config.js"></script>
   <script src="app.js"></script>
