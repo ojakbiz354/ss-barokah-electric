@@ -510,12 +510,24 @@
     });
   }
 
+  function setCompactDocView(target) {
+    const grid = document.getElementById('doc-editor-subview');
+    if (grid) grid.dataset.compactView = target;
+    document.querySelectorAll('[data-compact-target]').forEach((b) => {
+      const active = b.dataset.compactTarget === target;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+  }
+
   function setDocSubView(view) {
     docSubView = view;
     const isEditor = view === 'editor';
-    document.getElementById('doc-editor-subview').style.display = isEditor ? 'grid' : 'none';
+    document.getElementById('doc-editor-subview').style.display = isEditor ? '' : 'none';
     document.getElementById('doc-history-subview').style.display = isEditor ? 'none' : 'block';
-    document.getElementById('editor-actions-bar').style.display = isEditor ? 'flex' : 'none';
+    document.getElementById('editor-actions-bar').style.display = isEditor ? '' : 'none';
+    const compactBar = document.getElementById('compact-doc-switch');
+    if (compactBar) compactBar.style.display = isEditor ? '' : 'none';
     document.getElementById('subview-editor-btn').classList.toggle('amber', isEditor);
     document.getElementById('subview-history-btn').classList.toggle('amber', !isEditor);
   }
@@ -771,6 +783,7 @@
 
   function saveCurrentDoc() {
     if (!draft.client_name.trim()) {
+      setCompactDocView('editor');
       setEditorStep(1);
       showToast('Sila masukkan Nama Pelanggan terlebih dahulu.');
       document.getElementById('f-client-name').focus();
@@ -991,12 +1004,24 @@
     document.getElementById('open-admin-btn').addEventListener('click', openAdminView);
     document.getElementById('login-back-btn').addEventListener('click', closeAdminView);
 
-    // Collapsible Sidebar Toggle (Hidden Behind Logo)
+    // Collapsible Sidebar Toggle (Hidden Behind Logo — works on both Full PC & Minimized PC 768-1023px)
     document.getElementById('btn-toggle-sb').addEventListener('click', () => {
       const ws = document.getElementById('admin-workspace');
-      const collapsed = ws.classList.toggle('sb-collapsed');
-      localStorage.setItem(SB_COLLAPSE_KEY, collapsed ? '1' : '0');
-      document.getElementById('btn-toggle-sb').title = collapsed ? 'Besarkan Sidebar' : 'Kecilkan Sidebar';
+      if (window.innerWidth >= 768 && window.innerWidth <= 1023) {
+        const expanded = ws.classList.toggle('sb-expanded-mid');
+        document.getElementById('btn-toggle-sb').title = expanded ? 'Kecilkan Sidebar' : 'Besarkan Sidebar';
+      } else {
+        const collapsed = ws.classList.toggle('sb-collapsed');
+        localStorage.setItem(SB_COLLAPSE_KEY, collapsed ? '1' : '0');
+        document.getElementById('btn-toggle-sb').title = collapsed ? 'Besarkan Sidebar' : 'Kecilkan Sidebar';
+      }
+    });
+
+    // Compact Editor / Pratinjau A4 Switcher (Half-Screen PC <= 960px & Mobile)
+    document.querySelectorAll('[data-compact-target]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setCompactDocView(btn.dataset.compactTarget);
+      });
     });
 
     // Show/Hide Password

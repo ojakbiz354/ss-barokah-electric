@@ -373,7 +373,13 @@
               </div>
             </div>
 
-            <div id="doc-editor-subview" class="doc-split-grid">
+            <!-- Compact View Switcher (Half-Screen PC <= 960px & Mobile) -->
+            <div class="compact-doc-switch no-print" id="compact-doc-switch" role="tablist" aria-label="Tukar Editor dan Pratinjau A4">
+              <button type="button" class="cdoc-btn active" data-compact-target="editor" role="tab" aria-selected="true">📝 Editor (1–4)</button>
+              <button type="button" class="cdoc-btn" data-compact-target="preview" role="tab" aria-selected="false">📄 Lihat Pratinjau A4</button>
+            </div>
+
+            <div id="doc-editor-subview" class="doc-split-grid" data-compact-view="editor">
               <!-- Setup D: Clean 4-Tab Stepper Editor (35%) -->
               <div class="stepper-card no-print">
                 <div class="stepper-tabs" role="tablist" aria-label="Langkah editor dokumen">
