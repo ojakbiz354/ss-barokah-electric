@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SS Barokah Electrical Enterprise · Elektrik, Aircond &amp; Renovation Klang Valley</title>
-  <meta name="description" content="Khidmat kerja elektrik, servis &amp; pemasangan aircond, serta construction &amp; renovation di seluruh Klang Valley. Beroperasi setiap hari 8 pagi – 10 malam. WhatsApp 012-575 3177.">
-  <meta property="og:title" content="SS Barokah Electrical Enterprise · Klang Valley">
-  <meta property="og:description" content="Kerja elektrik, aircond (servis &amp; pasang) serta construction &amp; renovation seluruh Klang Valley. Petik satu suis, terus WhatsApp 012-575 3177.">
+  <meta name="description" content="Anda memerlukan perkhidmatan elektrik? Sila hubungi SS BAROKAH ELECTRIC untuk dapatkan bantuan di seluruh Klang Valley. 8 pagi – 10 malam. WhatsApp 012-575 3177.">
+  <meta property="og:title" content="SS BAROKAH ELECTRIC · Elektrik, Aircond &amp; Renovation Klang Valley">
+  <meta property="og:description" content="Anda memerlukan perkhidmatan elektrik? Sila hubungi SS BAROKAH ELECTRIC untuk dapatkan bantuan. WhatsApp 012-575 3177.">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#0f2a4a">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f2a4a'/%3E%3Cpath d='M36 10L16 36h14l-4 18 22-26H34l2-18z' fill='%23e08d2f'/%3E%3C/svg%3E">
@@ -16,15 +16,24 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="has-dock">
-  <!-- Inline SVG Symbol Sprites -->
+  <!-- Inline SVG Symbols -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="i-logo" viewBox="0 0 24 24" fill="none">
-      <path d="M13.5 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13.5 2Z" fill="currentColor"/>
+    <symbol id="i-panel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/>
+    </symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M13.5 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13.5 2Z"/>
     </symbol>
     <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M9 18h6"/><path d="M10 22h4"/>
       <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/>
       <path d="M12.5 6.5l-2 3.5h3l-2 3.5" stroke="#e59819" stroke-width="2"/>
+    </symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
     </symbol>
     <symbol id="i-wa" viewBox="0 0 24 24" fill="currentColor">
       <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.01c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.91-1.26-4.81-4.19-4.96-4.38-.14-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.27-.29.58-.36.78-.36.19 0 .39.01.56.01.18.01.42-.07.66.5.24.58.82 2.01.9 2.16.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.76 1.26 1.64 2.04 1.13 1 2.08 1.31 2.37 1.46.29.14.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.14.49.22.56.34.07.12.07.7-.17 1.38z"/>
@@ -32,17 +41,23 @@
     <symbol id="i-phone" viewBox="0 0 24 24" fill="currentColor">
       <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/>
     </symbol>
+    <symbol id="i-phone-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+    </symbol>
     <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
-    </symbol>
-    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
     </symbol>
     <symbol id="i-photo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
     </symbol>
     <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+    </symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
     </symbol>
   </svg>
 
@@ -54,18 +69,27 @@
       <div class="wrap">
         <nav class="topbar" aria-label="Navigasi utama">
           <a href="#top" class="brand" id="brand-link">
-            <span class="brand-mark" aria-hidden="true">
-              <svg><use href="#i-logo"/></svg>
-            </span>
+            <span class="brand-mark" data-logo-target="landing" aria-hidden="true"></span>
             <span class="brand-text">
               <span class="brand-top" id="brand-top">SS BAROKAH</span>
               <span class="brand-sub" id="brand-sub">ELECTRIC</span>
             </span>
           </a>
+
+          <div class="top-nav-links">
+            <a href="#galeri">Galeri</a>
+            <a href="#servis">Servis</a>
+            <a href="#ulasan">Ulasan</a>
+            <a href="#kawasan">Kawasan</a>
+          </div>
+
           <div class="top-actions">
-            <a href="tel:+60125753177" class="top-phone" id="top-phone-link">
+            <a href="tel:+60125753177" class="top-phone" id="top-phone-link" title="Telefon SS BAROKAH ELECTRIC">
               <svg aria-hidden="true"><use href="#i-phone"/></svg>
               <span id="top-phone-text">012-575 3177</span>
+            </a>
+            <a href="https://wa.me/60125753177" target="_blank" rel="noopener noreferrer" class="top-wa-icon" id="top-wa-link" aria-label="WhatsApp 012-575 3177" title="WhatsApp 012-575 3177">
+              <svg aria-hidden="true"><use href="#i-wa"/></svg>
             </a>
           </div>
         </nav>
@@ -76,7 +100,7 @@
               ELEKTRIK, AIRCOND &amp; RENOVATION <span class="accent" id="hero-area">KLANG VALLEY</span>
             </h1>
             <p class="hero-lead" id="hero-lead">
-              Apa masalah elektrik, aircond atau ubah suai di rumah dan premis anda? Petik satu suis, terus WhatsApp <span id="hero-contact-name">En Sulfan</span>.
+              Anda memerlukan perkhidmatan elektrik? Sila hubungi SS BAROKAH ELECTRIC untuk dapatkan bantuan.
             </p>
             <div class="service-pillars" aria-label="Bidang perkhidmatan utama">
               <span class="pillar-tag primary">⚡ Electrical Works</span>
@@ -89,22 +113,18 @@
             </a>
           </div>
 
-          <!-- Interactive MCB Switchboard -->
+          <!-- Interactive Multi-Select MCB Switchboard -->
           <div class="board" id="switch-board">
             <div class="board-head">
               <div class="board-title">PILIH MASALAH</div>
-              <div class="board-hint">Petik satu suis</div>
+              <div class="board-hint">Petik suis untuk memilih masalah anda</div>
             </div>
 
-            <div class="switch-grid" id="switch-grid" role="radiogroup" aria-label="Jenis kerja elektrik, aircond dan renovation"></div>
-
-            <div class="wa-preview" id="wa-preview" aria-live="polite">
-              Belum pilih? Tak apa, terus WhatsApp dan cerita masalahnya.
-            </div>
+            <div class="switch-grid" id="switch-grid" role="group" aria-label="Petik suis untuk memilih masalah anda"></div>
 
             <a href="https://wa.me/60125753177" target="_blank" rel="noopener noreferrer" class="btn-wa" id="hero-wa-btn">
               <svg aria-hidden="true"><use href="#i-wa"/></svg>
-              <span id="hero-wa-label">WhatsApp En Sulfan</span>
+              <span id="hero-wa-label">WhatsApp sekarang untuk dapatkan bantuan.</span>
             </a>
           </div>
         </div>
@@ -121,11 +141,11 @@
         </div>
       </section>
 
-      <!-- Portfolio / Real Work -->
-      <section class="s rv" id="kerja" aria-labelledby="portfolio-heading">
+      <!-- Galeri Kerja Kami -->
+      <section class="s rv" id="galeri" aria-labelledby="portfolio-heading">
         <div class="wrap">
-          <div class="eyebrow">KERJA SEBENAR</div>
-          <h2 class="s-title" id="portfolio-heading">DARI RUMAH TERES SAMPAI GUDANG</h2>
+          <div class="eyebrow">GALERI</div>
+          <h2 class="s-title" id="portfolio-heading">GALERI KERJA KAMI</h2>
           <div class="portfolio-grid" id="portfolio-grid"></div>
         </div>
       </section>
@@ -139,7 +159,7 @@
         </div>
       </section>
 
-      <!-- Customer Reviews (Navy) -->
+      <!-- Customer Reviews -->
       <section class="rev rv" id="ulasan" aria-labelledby="reviews-heading">
         <div class="wrap">
           <div class="eyebrow">ULASAN PELANGGAN</div>
@@ -188,7 +208,7 @@
     <div class="dock" id="mobile-dock" aria-label="Tindakan pantas telefon">
       <a href="https://wa.me/60125753177" target="_blank" rel="noopener noreferrer" class="dock-wa" id="dock-wa-btn">
         <svg aria-hidden="true"><use href="#i-wa"/></svg>
-        <span id="dock-wa-label">WhatsApp En Sulfan</span>
+        <span id="dock-wa-label">WhatsApp sekarang untuk dapatkan bantuan.</span>
       </a>
       <a href="tel:+60125753177" class="dock-call" id="dock-call-btn" aria-label="Telefon 012-575 3177">
         <svg aria-hidden="true"><use href="#i-phone"/></svg>
@@ -196,9 +216,7 @@
     </div>
   </div>
 
-  <!-- ====================================================================
-       PORTFOLIO LIGHTBOX MODAL
-       ==================================================================== -->
+  <!-- Lightbox Modal -->
   <div class="modal-backdrop" id="lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
     <div class="lightbox-box">
       <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Tutup">&times;</button>
@@ -212,29 +230,27 @@
   </div>
 
   <!-- ====================================================================
-       PORTAL ADMIN VIEW (#admin) — Sidebar Layout
+       PORTAL ADMIN VIEW (#admin)
        ==================================================================== -->
   <div id="admin-view" class="admin-shell" aria-label="Portal Admin SS Barokah">
-    <!-- Login Screen (Dark Navy Reference Style) -->
+    <!-- Dark Navy Login Screen -->
     <div id="admin-login-screen" class="admin-login-screen no-print">
       <div class="admin-login-top">
         <button type="button" class="login-back-glass" id="login-back-btn">‹ Kembali ke Halaman Utama</button>
-        <span style="font-size:12px;font-weight:800;letter-spacing:0.12em;color:rgba(255,255,255,0.72);text-transform:uppercase;">PORTAL PENGURUSAN</span>
+        <span style="font-size:12px;font-weight:800;letter-spacing:0.12em;color:rgba(255,255,255,0.85);text-transform:uppercase;">PORTAL PENGURUSAN</span>
       </div>
       <div class="admin-login-body">
         <div class="admin-login-card">
           <div class="admin-login-brand">
-            <div class="login-icon-box" aria-hidden="true">
-              <svg><use href="#i-bulb"/></svg>
-            </div>
+            <div class="login-icon-box" data-logo-target="login" aria-hidden="true"></div>
             <div>
               <h2>PORTAL ADMIN</h2>
-              <div class="admin-login-sub">SS BAROKAH ELECTRIC</div>
+              <div class="admin-login-sub" id="login-brand-sub">SS BAROKAH ELECTRIC</div>
             </div>
           </div>
 
           <p class="admin-login-lead">
-            Log masuk untuk membuat Invois &amp; Quotation, serta mengemas kini foto kerja sebenar, ulasan Google dan nombor WhatsApp.
+            Log masuk untuk membuat Invois &amp; Quotation, serta mengemas kini logo, maklumat syarikat, galeri kerja dan ulasan Google.
           </p>
 
           <form id="admin-login-form" style="display:flex;flex-direction:column;gap:14px;">
@@ -244,7 +260,10 @@
             </div>
             <div class="f-group">
               <label for="admin-pass-input">Password</label>
-              <input type="password" id="admin-pass-input" class="f-input" placeholder="••••••" autocomplete="current-password" required>
+              <div class="pw-wrap">
+                <input type="password" id="admin-pass-input" class="f-input" placeholder="••••••" autocomplete="current-password" style="padding-right:64px;" required>
+                <button type="button" class="pw-eye" id="toggle-pw-btn">Lihat</button>
+              </div>
             </div>
             <p id="admin-login-error" style="color:var(--danger);font-size:13px;font-weight:700;margin:0;display:none;"></p>
             <button type="submit" class="pill-btn navy" style="width:100%;padding:13px 18px;font-size:15px;border-radius:12px;">Masuk ke Portal Admin</button>
@@ -256,89 +275,90 @@
           </div>
         </div>
 
-        <div class="admin-login-foot">SS Barokah Electrical Enterprise · Sistem Pengurusan &amp; Invois</div>
+        <div class="admin-login-foot" id="login-foot-company">SS Barokah Electrical Enterprise · Sistem Pengurusan &amp; Invois</div>
       </div>
     </div>
 
     <!-- Authenticated Workspace -->
     <div id="admin-workspace" class="admin-workspace">
-      <!-- Desktop Left Sidebar (#0c2340) -->
+      <!-- Animated Collapsible Left Sidebar -->
       <aside class="admin-sidebar no-print" aria-label="Menu Portal Admin">
         <div>
+          <!-- Brand Header: Hide/Open Toggle Sorok Belakang Logo -->
           <div class="sidebar-brand">
-            <div class="sidebar-circle-logo" aria-hidden="true">
-              <svg><use href="#i-bulb"/></svg>
-            </div>
-            <div class="brand-text">
-              <span class="brand-top" style="font-size:21px;">SS BAROKAH</span>
+            <button type="button" class="sb-logo-toggle" id="btn-toggle-sb" title="Kecilkan Sidebar" aria-label="Kecilkan atau besarkan sidebar">
+              <span class="sb-logo-face" data-logo-target="sidebar"></span>
+              <span class="sb-toggle-face" aria-hidden="true"><svg><use href="#i-panel"/></svg></span>
+            </button>
+            <div class="sb-brand-txt">
+              <span class="brand-top" style="font-size:21px;" id="sb-brand-top">SS BAROKAH</span>
               <span class="brand-sub" style="font-size:11px;letter-spacing:0.18em;color:var(--amber);">PORTAL ADMIN</span>
             </div>
           </div>
 
           <nav class="sidebar-nav" role="tablist">
-            <button type="button" class="snav-btn active" data-admin-tab="dokumen" role="tab" aria-selected="true">
+            <button type="button" class="snav-btn active" data-admin-tab="dokumen" role="tab" aria-selected="true" title="Invois & Quotation">
               <svg aria-hidden="true"><use href="#i-doc"/></svg>
-              <span>Invois &amp; Quotation</span>
+              <span class="snav-lbl">Invois &amp; Quotation</span>
             </button>
-            <button type="button" class="snav-btn" data-admin-tab="profil" role="tab" aria-selected="false">
-              <svg aria-hidden="true"><use href="#i-settings"/></svg>
-              <span>Profil &amp; WhatsApp</span>
+            <button type="button" class="snav-btn" data-admin-tab="profil" role="tab" aria-selected="false" title="Profil & WhatsApp">
+              <svg aria-hidden="true"><use href="#i-phone-line"/></svg>
+              <span class="snav-lbl">Profil &amp; WhatsApp</span>
             </button>
-            <button type="button" class="snav-btn" data-admin-tab="kerja" role="tab" aria-selected="false">
+            <button type="button" class="snav-btn" data-admin-tab="kerja" role="tab" aria-selected="false" title="Galeri Kerja Kami">
               <svg aria-hidden="true"><use href="#i-photo"/></svg>
-              <span>Kerja Sebenar</span>
+              <span class="snav-lbl">Galeri Kerja Kami</span>
             </button>
-            <button type="button" class="snav-btn" data-admin-tab="ulasan" role="tab" aria-selected="false">
+            <button type="button" class="snav-btn" data-admin-tab="ulasan" role="tab" aria-selected="false" title="Ulasan Google">
               <svg aria-hidden="true"><use href="#i-star"/></svg>
-              <span>Ulasan Google</span>
+              <span class="snav-lbl">Ulasan Google</span>
             </button>
           </nav>
         </div>
 
+        <!-- Compact Footer: Tetapan + Keluar (No Lihat Website!) -->
         <div class="sidebar-footer">
           <div class="admin-active-card">
             <div class="admin-active-label">ADMIN AKTIF</div>
             <div class="admin-active-email" id="sidebar-admin-email">admin@ssbarokah.com</div>
           </div>
-          <button type="button" class="sfoot-btn" id="sidebar-back-btn">← Lihat Website</button>
-          <button type="button" class="sfoot-btn logout" id="sidebar-logout-btn">Keluar Akaun</button>
+          <div class="sb-foot-actions">
+            <button type="button" class="sb-mini-btn" data-admin-tab="tetapan" title="Tetapan Syarikat & Logo">
+              <svg aria-hidden="true"><use href="#i-gear"/></svg>
+              <span class="sb-mini-lbl">Tetapan</span>
+            </button>
+            <button type="button" class="sb-mini-btn logout" id="sidebar-logout-btn" title="Keluar Akaun">
+              <svg aria-hidden="true"><use href="#i-logout"/></svg>
+              <span class="sb-mini-lbl">Keluar</span>
+            </button>
+          </div>
         </div>
       </aside>
 
       <!-- Mobile Sticky Top Header (<1024px) -->
       <header class="admin-mobile-header no-print">
         <div style="display:flex;align-items:center;gap:10px;">
-          <div class="sidebar-circle-logo" style="width:34px;height:34px;" aria-hidden="true">
-            <svg style="width:18px;height:18px;"><use href="#i-bulb"/></svg>
-          </div>
+          <div class="sb-logo-face" data-logo-target="mob" style="position:static;width:34px;height:34px;" aria-hidden="true"></div>
           <div class="brand-text">
             <span class="brand-top" style="font-size:17px;">PORTAL ADMIN</span>
-            <span class="brand-sub" style="font-size:10px;color:var(--amber);">SS BAROKAH ELECTRIC</span>
+            <span class="brand-sub" style="font-size:10px;color:var(--amber);" id="mob-brand-sub">SS BAROKAH ELECTRIC</span>
           </div>
         </div>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="sfoot-btn" id="mob-back-btn" style="padding:7px 10px;font-size:12px;">Website</button>
-          <button type="button" class="sfoot-btn logout" id="mob-logout-btn" style="padding:7px 10px;font-size:12px;">Keluar</button>
-        </div>
+        <button type="button" class="sb-mini-btn logout" id="mob-logout-btn" style="flex:none;height:32px;padding:0 10px;font-size:12px;">
+          <svg aria-hidden="true"><use href="#i-logout"/></svg><span>Keluar</span>
+        </button>
       </header>
 
-      <!-- Main Right Workspace -->
+      <!-- Main Right Column -->
       <div class="admin-main-col">
-        <!-- Desktop Top Header -->
         <div class="admin-desk-header no-print">
-          <div>
-            <h2 class="admin-desk-title" id="admin-page-title">INVOIS &amp; QUOTATION</h2>
-            <p class="admin-desk-desc" id="admin-page-desc">Bina, simpan, cetak PDF &amp; hantar Invois atau Sebut Harga ke WhatsApp pelanggan.</p>
-          </div>
-          <button type="button" class="btn-landing-pill" id="header-back-btn">Kembali ke Landing Page →</button>
+          <h2 class="admin-desk-title" id="admin-page-title">INVOIS &amp; QUOTATION</h2>
+          <p class="admin-desk-desc" id="admin-page-desc">Bina, simpan, cetak PDF &amp; hantar Invois atau Sebut Harga ke WhatsApp pelanggan.</p>
         </div>
 
         <div class="admin-content-body">
-          <!-- ============================================================
-               TAB 1: INVOIS & QUOTATION
-               ============================================================ -->
+          <!-- TAB 1: INVOIS & QUOTATION -->
           <section class="admin-panel active" id="panel-dokumen">
-            <!-- Sub-Header Action Bar -->
             <div class="doc-action-bar no-print">
               <div class="doc-action-row">
                 <button type="button" class="pill-btn amber" id="subview-editor-btn">Editor &amp; Pratinjau</button>
@@ -346,18 +366,15 @@
                 <button type="button" class="pill-btn" id="new-inv-btn">+ Invois Baru</button>
                 <button type="button" class="pill-btn" id="new-qt-btn">+ Quotation Baru</button>
               </div>
-              <div class="doc-action-row">
+              <div class="doc-action-row" id="editor-actions-bar">
                 <button type="button" class="pill-btn navy" id="save-doc-btn">Simpan</button>
                 <button type="button" class="pill-btn green" id="wa-doc-btn">Kirim WhatsApp</button>
                 <button type="button" class="pill-btn navy" id="print-doc-btn">Cetak / PDF</button>
               </div>
             </div>
 
-            <!-- Sub-view A: Editor & Live A4 Preview -->
             <div id="doc-editor-subview" class="doc-split-grid">
-              <!-- Left Column: Editor Forms -->
               <div class="no-print">
-                <!-- Card 1: Type & Info -->
                 <div class="admin-card">
                   <div class="admin-card-head">
                     <h3 class="admin-card-title">1. Jenis &amp; Info Dokumen</h3>
@@ -378,7 +395,6 @@
                   </div>
                 </div>
 
-                <!-- Card 2: Client & Site Location -->
                 <div class="admin-card">
                   <div class="admin-card-head">
                     <h3 class="admin-card-title">2. Maklumat Pelanggan</h3>
@@ -386,13 +402,16 @@
                   </div>
                   <div class="field-grid-2">
                     <div class="f-group">
+                      <label for="f-client-name">Nama Pelanggan / Syarikat</label>
                       <input type="text" id="f-client-name" class="f-input" placeholder="Nama Pelanggan / Syarikat">
                     </div>
                     <div class="f-group">
-                      <input type="text" id="f-client-phone" class="f-input" placeholder="No. Telefon / WhatsApp">
+                      <label for="f-client-phone">No. Telefon / WhatsApp</label>
+                      <input type="text" id="f-client-phone" class="f-input" placeholder="019-345 6789">
                     </div>
                     <div class="f-group full">
-                      <textarea id="f-client-addr" class="f-textarea" rows="2" placeholder="Alamat Pelanggan"></textarea>
+                      <label for="f-client-addr">Alamat Pelanggan</label>
+                      <textarea id="f-client-addr" class="f-textarea" rows="3" placeholder="Alamat Pelanggan"></textarea>
                     </div>
                   </div>
 
@@ -400,32 +419,32 @@
 
                   <div class="field-grid-2">
                     <div class="f-group">
-                      <input type="text" id="f-site-title" class="f-input" placeholder="Label Lokasi (cth: RUMAH TERES)">
+                      <label for="f-site-title">Label Lokasi Kerja</label>
+                      <input type="text" id="f-site-title" class="f-input" placeholder="Contoh: RUMAH TERES 2 TINGKAT">
                     </div>
                     <div class="f-group">
-                      <input type="text" id="f-site-phone" class="f-input" placeholder="No. Telefon Lokasi">
+                      <label for="f-site-phone">No. Telefon Lokasi</label>
+                      <input type="text" id="f-site-phone" class="f-input" placeholder="019-345 6789">
                     </div>
                     <div class="f-group full">
-                      <textarea id="f-site-addr" class="f-textarea" rows="2" placeholder="Alamat Lokasi Kerja / Premis"></textarea>
+                      <label for="f-site-addr">Alamat Lokasi Kerja / Premis</label>
+                      <textarea id="f-site-addr" class="f-textarea" rows="3" placeholder="Alamat Lokasi Kerja / Premis"></textarea>
                     </div>
                   </div>
                 </div>
 
-                <!-- Card 3: Items & Quick Presets -->
                 <div class="admin-card">
                   <div class="admin-card-head">
                     <h3 class="admin-card-title">3. Senarai Kerja / Item</h3>
-                    <button type="button" class="pill-btn navy" id="add-item-btn" style="padding:7px 14px;font-size:12.5px;">+ Tambah Baris</button>
+                    <button type="button" class="pill-btn navy" id="add-item-btn" style="padding:6px 13px;font-size:12px;">+ Tambah Baris</button>
                   </div>
-
                   <div class="preset-chips" id="preset-chips"></div>
                   <div id="items-editor-list"></div>
                 </div>
 
-                <!-- Card 4: Payment, Tax, Terms & Signature -->
                 <div class="admin-card">
                   <div class="admin-card-head">
-                    <h3 class="admin-card-title">4. Bayaran, Cukai &amp; Terma</h3>
+                    <h3 class="admin-card-title">4. Bayaran, Cukai, Diskaun &amp; Deposit</h3>
                   </div>
                   <div class="field-grid-2">
                     <div class="f-group">
@@ -433,12 +452,20 @@
                       <input type="number" id="f-tax" class="f-input" min="0" max="100" step="0.5" value="0">
                     </div>
                     <div class="f-group">
+                      <label for="f-disc">Diskaun (RM)</label>
+                      <input type="number" id="f-disc" class="f-input" min="0" step="1" value="0">
+                    </div>
+                    <div class="f-group">
+                      <label for="f-dep">Deposit Diterima (RM)</label>
+                      <input type="number" id="f-dep" class="f-input" min="0" step="1" value="0">
+                    </div>
+                    <div class="f-group">
                       <label for="f-bank-name">Nama Bank</label>
                       <input type="text" id="f-bank-name" class="f-input">
                     </div>
                     <div class="f-group">
                       <label for="f-bank-no">No. Akaun Bank</label>
-                      <input type="text" id="f-bank-no" class="f-input">
+                      <input type="text" id="f-bank-no" class="f-input" placeholder="Masukkan No. Akaun Bank">
                     </div>
                     <div class="f-group">
                       <label for="f-bank-owner">Nama Pemilik Akaun</label>
@@ -446,7 +473,7 @@
                     </div>
                     <div class="f-group full">
                       <label for="f-terms">Terms &amp; Condition</label>
-                      <textarea id="f-terms" class="f-textarea" rows="2"></textarea>
+                      <textarea id="f-terms" class="f-textarea" rows="3"></textarea>
                     </div>
                     <div class="f-group">
                       <label for="f-sign-text">Tanda Tangan</label>
@@ -460,21 +487,20 @@
                 </div>
               </div>
 
-              <!-- Right Column: Live Official A4 Print Sheet -->
+              <!-- Live Official A4 Print Sheet -->
               <div class="a4-frame" id="invoice-print-sheet">
                 <div class="a4-top">
                   <div class="a4-brand">
-                    <div class="a4-logo-box" aria-hidden="true">
-                      <svg><use href="#i-bulb"/></svg>
-                    </div>
+                    <div class="a4-logo-box" data-logo-target="a4" aria-hidden="true"></div>
                     <div>
-                      <div class="a4-brand-name">SS BAROKAH ELECTRIC</div>
+                      <div class="a4-brand-name" id="p-brand-name">SS BAROKAH ELECTRIC</div>
                       <div class="a4-brand-slogan" id="p-slogan">SS BAROKAH ELECTRICAL ENTERPRISE</div>
+                      <div id="p-ssm" style="font-size:10.5px;color:var(--muted);margin-top:2px;"></div>
                     </div>
                   </div>
                   <div class="a4-title-col">
                     <div class="a4-doc-title" id="p-doc-type">INVOICE</div>
-                    <div class="a4-doc-date-dot" id="p-date-dot">DATE. 09.12.2026</div>
+                    <div class="a4-doc-date-dot" id="p-date-dot">DATE. 23.12.2026</div>
                   </div>
                 </div>
 
@@ -494,7 +520,7 @@
                 </div>
 
                 <div class="a4-meta-bar">
-                  <span id="p-meta-date">DATE: 09 DECEMBER 2026</span>
+                  <span id="p-meta-date">DATE: 23 DECEMBER 2026</span>
                   <span id="p-meta-no">INVOICE NO: SSB-INV-2026-001</span>
                 </div>
 
@@ -502,11 +528,11 @@
                   <table class="a4-table">
                     <thead>
                       <tr>
-                        <th style="width:42px;">NO</th>
+                        <th style="width:40px;">NO</th>
                         <th>ITEM DESCRIPTION</th>
-                        <th class="r" style="width:105px;">PRICE</th>
-                        <th class="c" style="width:82px;">QUANTITY</th>
-                        <th class="r" style="width:115px;">TOTAL</th>
+                        <th class="r" style="width:100px;">PRICE</th>
+                        <th class="c" style="width:70px;">QTY</th>
+                        <th class="r" style="width:110px;">TOTAL</th>
                       </tr>
                     </thead>
                     <tbody id="p-items-tbody"></tbody>
@@ -519,18 +545,12 @@
                     <div class="striped-total-box" id="p-striped-total">RM 0.00</div>
                   </div>
                   <div class="a4-summary-rows">
-                    <div class="a4-sum-row">
-                      <span>SUBTOTAL:</span>
-                      <strong id="p-subtotal">RM 0.00</strong>
-                    </div>
-                    <div class="a4-sum-row">
-                      <span id="p-tax-label">TAX:</span>
-                      <strong id="p-tax-val">0</strong>
-                    </div>
-                    <div class="a4-sum-row grand">
-                      <span>GRAND TOTAL:</span>
-                      <span id="p-grand-total">RM 0.00</span>
-                    </div>
+                    <div class="a4-sum-row"><span>SUBTOTAL:</span><strong id="p-subtotal">RM 0.00</strong></div>
+                    <div class="a4-sum-row" id="p-disc-row" style="display:none;"><span>DISCOUNT:</span><strong id="p-disc-val">- RM 0.00</strong></div>
+                    <div class="a4-sum-row"><span id="p-tax-label">TAX:</span><strong id="p-tax-val">RM 0.00</strong></div>
+                    <div class="a4-sum-row grand"><span>GRAND TOTAL:</span><span id="p-grand-total">RM 0.00</span></div>
+                    <div class="a4-sum-row" id="p-dep-row" style="display:none;"><span>DEPOSIT PAID:</span><strong id="p-dep-val">- RM 0.00</strong></div>
+                    <div class="a4-sum-row bal" id="p-bal-row" style="display:none;"><span>BALANCE DUE:</span><strong id="p-bal-val">RM 0.00</strong></div>
                   </div>
                 </div>
 
@@ -546,35 +566,32 @@
                     <div id="p-terms-text" style="white-space:pre-line;"></div>
                   </div>
                   <div style="text-align:right;">
-                    <div class="a4-b-head">ACCOUNT MANAGER</div>
-                    <div class="a4-sign-script" id="p-sign-script">Sulfan</div>
-                    <div class="a4-sign-name" id="p-manager-name">EN SULFAN</div>
+                    <div class="a4-b-head" id="p-role-lbl">PENGURUSAN</div>
+                    <div class="a4-sign-script" id="p-sign-script">SS Barokah</div>
+                    <div class="a4-sign-name" id="p-manager-name">SS BAROKAH ELECTRIC</div>
                   </div>
                 </div>
 
                 <div class="a4-footer">
                   <div><strong>Questions?</strong> Email us at <span id="p-foot-email">ssbarokahelectric@gmail.com</span> or call / WhatsApp us at <span id="p-foot-phone">012-575 3177</span>.</div>
                   <div class="a4-footer-bar">
-                    <span id="p-foot-addr">Klang Valley, Selangor &amp; Kuala Lumpur · ssbarokahelectric</span>
+                    <span id="p-foot-addr">Klang Valley, Selangor &amp; Kuala Lumpur</span>
                     <span id="p-foot-contact">Tel / WhatsApp: 012-575 3177</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Sub-view B: Document History -->
             <div id="doc-history-subview" class="no-print" style="display:none;">
               <div class="history-list" id="doc-history-list"></div>
             </div>
           </section>
 
-          <!-- ============================================================
-               TAB 2: PROFIL & WHATSAPP
-               ============================================================ -->
+          <!-- TAB 2: PROFIL & WHATSAPP -->
           <section class="admin-panel no-print" id="panel-profil">
             <div class="admin-card">
               <div class="admin-card-head">
-                <h3 class="admin-card-title">Tetapan Profil, WhatsApp &amp; Maklumat Bank</h3>
+                <h3 class="admin-card-title">Hubungan WhatsApp, Telefon, Bank &amp; Waktu Operasi</h3>
               </div>
               <form id="profile-form" class="field-grid-2">
                 <div class="f-group">
@@ -595,19 +612,15 @@
                 </div>
                 <div class="f-group">
                   <label for="prof-bank-no">No. Akaun Bank</label>
-                  <input type="text" id="prof-bank-no" class="f-input">
+                  <input type="text" id="prof-bank-no" class="f-input" placeholder="Contoh: 5621 0668 9012">
                 </div>
                 <div class="f-group">
                   <label for="prof-bank-owner">Nama Akaun Bank</label>
                   <input type="text" id="prof-bank-owner" class="f-input">
                 </div>
-                <div class="f-group">
+                <div class="f-group full">
                   <label for="prof-rating">Teks Rating Google</label>
                   <input type="text" id="prof-rating" class="f-input" required>
-                </div>
-                <div class="f-group">
-                  <label for="prof-new-pass">Tukar Password Admin (pilihan)</label>
-                  <input type="password" id="prof-new-pass" class="f-input" placeholder="Biarkan kosong jika kekal">
                 </div>
                 <div class="f-group full">
                   <label for="prof-hours">Keterangan Waktu Operasi</label>
@@ -621,13 +634,11 @@
             </div>
           </section>
 
-          <!-- ============================================================
-               TAB 3: KERJA SEBENAR
-               ============================================================ -->
+          <!-- TAB 3: GALERI KERJA KAMI -->
           <section class="admin-panel no-print" id="panel-kerja">
             <div class="admin-card">
               <div class="admin-card-head">
-                <h3 class="admin-card-title">Tambah Foto Kerja Sebenar</h3>
+                <h3 class="admin-card-title" id="work-form-title">Tambah Foto Galeri Kerja Kami</h3>
               </div>
               <form id="work-form" class="field-grid-2">
                 <div class="f-group">
@@ -643,33 +654,34 @@
                   </select>
                 </div>
                 <div class="f-group">
-                  <label for="work-url-in">URL Gambar (https://...)</label>
-                  <input type="text" id="work-url-in" class="f-input" placeholder="URL Gambar (https://...) atau muat naik sebelah">
+                  <label>Muat Naik Gambar (Telefon / PC)</label>
+                  <label class="upload-label" for="work-file-in">
+                    <span id="work-file-lbl">📷 Pilih Gambar dari Peranti</span>
+                    <input type="file" id="work-file-in" accept="image/*" style="display:none;">
+                  </label>
                 </div>
                 <div class="f-group">
-                  <label for="work-file-in">Atau Muat Naik Gambar (Telefon / PC)</label>
-                  <input type="file" id="work-file-in" class="f-input" accept="image/*" style="padding:7px 10px;">
+                  <label for="work-url-in">Atau URL Gambar</label>
+                  <input type="text" id="work-url-in" class="f-input" placeholder="https://...">
                 </div>
                 <div class="f-group full">
                   <label for="work-caption-in">Keterangan Ringkas (Pilihan)</label>
-                  <input type="text" id="work-caption-in" class="f-input" placeholder="Contoh: Pemasangan papan DB & ujian keselamatan di Shah Alam">
+                  <input type="text" id="work-caption-in" class="f-input" placeholder="Ringkasan kerja yang dijalankan">
                 </div>
-                <div class="f-group full">
-                  <button type="submit" class="pill-btn navy" style="width:fit-content;">+ Tambah Foto</button>
+                <div class="f-group full" style="flex-direction:row;gap:8px;">
+                  <button type="submit" class="pill-btn navy" id="work-submit-btn">+ Tambah Foto</button>
+                  <button type="button" class="pill-btn" id="work-cancel-btn" style="display:none;">Batal Edit</button>
                 </div>
               </form>
             </div>
-
             <div class="crud-grid-3" id="admin-work-list"></div>
           </section>
 
-          <!-- ============================================================
-               TAB 4: ULASAN GOOGLE
-               ============================================================ -->
+          <!-- TAB 4: ULASAN GOOGLE -->
           <section class="admin-panel no-print" id="panel-ulasan">
             <div class="admin-card">
               <div class="admin-card-head">
-                <h3 class="admin-card-title">Tambah Ulasan Pelanggan</h3>
+                <h3 class="admin-card-title" id="rev-form-title">Tambah Ulasan Pelanggan</h3>
               </div>
               <form id="review-form" class="field-grid-2">
                 <div class="f-group">
@@ -684,13 +696,108 @@
                   <label for="rev-text-in">Teks Ulasan Google</label>
                   <textarea id="rev-text-in" class="f-textarea" rows="3" placeholder="Teks ulasan Google..." required></textarea>
                 </div>
-                <div class="f-group full">
-                  <button type="submit" class="pill-btn navy" style="width:fit-content;">+ Tambah Ulasan</button>
+                <div class="f-group full" style="flex-direction:row;gap:8px;">
+                  <button type="submit" class="pill-btn navy" id="rev-submit-btn">+ Tambah Ulasan</button>
+                  <button type="button" class="pill-btn" id="rev-cancel-btn" style="display:none;">Batal Edit</button>
                 </div>
               </form>
             </div>
-
             <div class="crud-grid-2" id="admin-review-list"></div>
+          </section>
+
+          <!-- TAB 5: TETAPAN SYARIKAT, LOGO & OWNER -->
+          <section class="admin-panel no-print" id="panel-tetapan">
+            <div class="admin-card">
+              <div class="admin-card-head">
+                <h3 class="admin-card-title">Ikon &amp; Logo Syarikat</h3>
+              </div>
+              <div class="logo-preview-row">
+                <div class="logo-big-preview" data-logo-target="settings"></div>
+                <div style="flex:1;min-width:220px;">
+                  <div style="font-weight:800;color:var(--navy-sidebar);margin-bottom:4px;">Logo Aktif Syarikat</div>
+                  <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">Logo ini akan bertukar serta-merta pada Sidebar, Skrin Login, Cetakan A4 Invois &amp; Landing Page.</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <label class="pill-btn navy" for="set-logo-file" style="cursor:pointer;">
+                      📤 Muat Naik Logo (PNG/JPG/SVG)
+                      <input type="file" id="set-logo-file" accept="image/*" style="display:none;">
+                    </label>
+                    <button type="button" class="pill-btn" id="btn-reset-logo">Guna Ikon Asal</button>
+                  </div>
+                </div>
+              </div>
+              <div class="f-group">
+                <label>Atau Pilih Ikon Siap:</label>
+                <div class="icon-choices" id="icon-choices">
+                  <button type="button" class="icon-choice active" data-icon-key="bulb">💡 Mentol Petir</button>
+                  <button type="button" class="icon-choice" data-icon-key="bolt">⚡ Petir Elektrik</button>
+                  <button type="button" class="icon-choice" data-icon-key="wrench">🔧 Kontraktor</button>
+                  <button type="button" class="icon-choice" data-icon-key="home">🏠 Renovation</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-card">
+              <div class="admin-card-head">
+                <h3 class="admin-card-title">Butiran Syarikat &amp; Pemilik (Owner)</h3>
+              </div>
+              <form id="settings-form" class="field-grid-2">
+                <div class="f-group">
+                  <label for="st-brand-top">Nama Jenama (Baris Atas)</label>
+                  <input type="text" id="st-brand-top" class="f-input" required>
+                </div>
+                <div class="f-group">
+                  <label for="st-brand-sub">Sub-Jenama (Baris Bawah)</label>
+                  <input type="text" id="st-brand-sub" class="f-input" required>
+                </div>
+                <div class="f-group">
+                  <label for="st-company">Nama Penuh Syarikat (Rasmi)</label>
+                  <input type="text" id="st-company" class="f-input" required>
+                </div>
+                <div class="f-group">
+                  <label for="st-ssm">No. Pendaftaran SSM (Pilihan)</label>
+                  <input type="text" id="st-ssm" class="f-input" placeholder="Contoh: 202403123456 (SA0123456-X)">
+                </div>
+                <div class="f-group">
+                  <label for="st-owner">Nama Paparan / PIC (WhatsApp)</label>
+                  <input type="text" id="st-owner" class="f-input" required>
+                </div>
+                <div class="f-group">
+                  <label for="st-mgr">Nama Pengurus (Cetakan Invois)</label>
+                  <input type="text" id="st-mgr" class="f-input" required>
+                </div>
+                <div class="f-group">
+                  <label for="st-role">Jawatan (Atas Tandatangan)</label>
+                  <input type="text" id="st-role" class="f-input" placeholder="PENGURUSAN / ACCOUNT MANAGER">
+                </div>
+                <div class="f-group">
+                  <label for="st-sign">Teks Tandatangan (Tulisan Sambung)</label>
+                  <input type="text" id="st-sign" class="f-input" required>
+                </div>
+                <div class="f-group">
+                  <label for="st-area">Kawasan Liputan Utama (Hero)</label>
+                  <input type="text" id="st-area" class="f-input" required>
+                </div>
+                <div class="f-group">
+                  <label for="st-admin-mail">Email Login Admin</label>
+                  <input type="email" id="st-admin-mail" class="f-input" required>
+                </div>
+                <div class="f-group full">
+                  <label for="st-hero-sub">Ayat Pengenalan Hero</label>
+                  <textarea id="st-hero-sub" class="f-textarea" rows="2"></textarea>
+                </div>
+                <div class="f-group full">
+                  <label for="st-addr">Alamat Syarikat (Footer Invois)</label>
+                  <input type="text" id="st-addr" class="f-input">
+                </div>
+                <div class="f-group full">
+                  <label for="st-admin-pass">Tukar Password Login Admin (biarkan kosong jika kekal)</label>
+                  <input type="password" id="st-admin-pass" class="f-input" placeholder="Password baharu">
+                </div>
+                <div class="f-group full" style="margin-top:4px;">
+                  <button type="submit" class="pill-btn green" style="width:fit-content;padding:11px 24px;">💾 Simpan Semua Tetapan Syarikat</button>
+                </div>
+              </form>
+            </div>
           </section>
         </div>
       </div>
@@ -698,20 +805,19 @@
       <!-- Mobile Floating Bottom Navigation (<1024px) -->
       <nav class="admin-mobile-bnav no-print" aria-label="Menu mudah alih admin">
         <button type="button" class="mbnav-btn active" data-admin-tab="dokumen">
-          <svg aria-hidden="true"><use href="#i-doc"/></svg>
-          <span>Invois</span>
+          <svg aria-hidden="true"><use href="#i-doc"/></svg><span>Invois</span>
         </button>
         <button type="button" class="mbnav-btn" data-admin-tab="profil">
-          <svg aria-hidden="true"><use href="#i-settings"/></svg>
-          <span>Profil</span>
+          <svg aria-hidden="true"><use href="#i-phone-line"/></svg><span>Profil</span>
         </button>
         <button type="button" class="mbnav-btn" data-admin-tab="kerja">
-          <svg aria-hidden="true"><use href="#i-photo"/></svg>
-          <span>Kerja</span>
+          <svg aria-hidden="true"><use href="#i-photo"/></svg><span>Galeri</span>
         </button>
         <button type="button" class="mbnav-btn" data-admin-tab="ulasan">
-          <svg aria-hidden="true"><use href="#i-star"/></svg>
-          <span>Ulasan</span>
+          <svg aria-hidden="true"><use href="#i-star"/></svg><span>Ulasan</span>
+        </button>
+        <button type="button" class="mbnav-btn" data-admin-tab="tetapan">
+          <svg aria-hidden="true"><use href="#i-gear"/></svg><span>Tetapan</span>
         </button>
       </nav>
     </div>

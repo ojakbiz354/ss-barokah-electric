@@ -1,13 +1,13 @@
 /**
  * Tetapan utama SS Barokah Electrical Enterprise.
- * Ubah maklumat di bawah jika perlu, atau kemas kini terus melalui Portal Admin (#admin).
+ * Semua maklumat di bawah boleh diubah terus melalui Portal Admin (#admin -> Tetapan / Profil).
  */
 window.SS_BAROKAH_CONFIG = {
   business: {
     brandTop: 'SS BAROKAH',
     brandSub: 'ELECTRIC',
     companyName: 'SS Barokah Electrical Enterprise',
-    contactName: 'En Sulfan',
+    contactName: 'SS BAROKAH ELECTRIC',
     phoneDisplay: '012-575 3177',
     phoneHref: '+60125753177',
     whatsappNumber: '60125753177',
@@ -15,29 +15,27 @@ window.SS_BAROKAH_CONFIG = {
     ratingText: '5.0 · 84 ulasan Google',
     areaHeadline: 'KLANG VALLEY',
     areaSummary: 'Elektrik, Aircond & Renovation Klang Valley',
+    heroSubtitle: 'Anda memerlukan perkhidmatan elektrik? Sila hubungi SS BAROKAH ELECTRIC untuk dapatkan bantuan.',
     hoursLabel: 'SETIAP HARI',
     hoursDetail: '8 pagi hingga 10 malam. WhatsApp dulu untuk temujanji atau sebut harga percuma.',
-    defaultWaMessage: 'Hi En Sulfan, saya perlukan khidmat elektrik, aircond atau renovation. Lokasi: ',
+    defaultWaMessage: 'Hi SS BAROKAH ELECTRIC, saya memerlukan bantuan perkhidmatan elektrik. Lokasi: ',
     bankName: 'Maybank',
     bankAccountName: 'SS Barokah Electrical Enterprise',
-    bankAccountNo: 'Kemaskini di Profil Admin',
-    signatureText: 'Sulfan',
-    managerName: 'EN SULFAN',
-    address: 'Klang Valley, Selangor & Kuala Lumpur'
+    bankAccountNo: '',
+    ssmNo: '',
+    managerRole: 'PENGURUSAN',
+    signatureText: 'SS Barokah',
+    managerName: 'SS BAROKAH ELECTRIC',
+    address: 'Klang Valley, Selangor & Kuala Lumpur',
+    logoIcon: 'bulb',
+    logoCustom: ''
   },
 
-  /**
-   * Pilihan sambungan Supabase (PERCUMA atas akaun pelanggan sendiri).
-   * Biarkan kosong jika belum sambung — Portal Admin tetap berfungsi dalam mod simpanan tempatan (localStorage).
-   */
   supabase: {
     url: '',
     anonKey: ''
   },
 
-  /**
-   * Log masuk lalai Portal Admin (boleh tukar kata laluan di tab Profil & WhatsApp).
-   */
   defaultAdminEmail: 'admin@ssbarokah.com',
   defaultAdminPassword: 'admin123',
 
@@ -56,43 +54,51 @@ window.SS_BAROKAH_CONFIG = {
       id: 'lampu-kipas',
       title: 'LAMPU & KIPAS',
       subtitle: 'pasang / baiki',
-      category: 'Electrical',
-      waText: 'Hi En Sulfan, saya nak pasang atau baiki lampu / kipas siling. Lokasi: '
+      label: 'Lampu & Kipas',
+      category: 'Electrical'
     },
     {
       id: 'plug-wiring',
       title: 'PLUG & WIRING',
       subtitle: 'tambah / litar pintas',
-      category: 'Electrical',
-      waText: 'Hi En Sulfan, saya nak tambah plug point atau ada masalah wiring / litar pintas. Lokasi: '
+      label: 'Plug Point & Wiring',
+      category: 'Electrical'
     },
     {
       id: 'trip-db',
       title: 'TRIP / DB BOX',
       subtitle: 'MCB, fius, earthing',
-      category: 'Electrical',
-      waText: 'Hi En Sulfan, elektrik rumah / premis saya selalu trip atau ada masalah DB box. Lokasi: '
+      label: 'Trip / DB Box',
+      category: 'Electrical'
     },
     {
       id: 'water-heater',
       title: 'WATER HEATER',
       subtitle: 'pemasangan & ujian',
-      category: 'Electrical',
-      waText: 'Hi En Sulfan, saya nak pasang water heater termasuk ujian earthing. Lokasi: '
+      label: 'Water Heater',
+      category: 'Electrical'
     },
     {
       id: 'aircond',
       title: 'AIRCOND',
       subtitle: 'servis & pasang',
-      category: 'Aircond',
-      waText: 'Hi En Sulfan, saya nak servis atau pasang aircond. Lokasi: '
+      label: 'Aircond (Servis & Pasang)',
+      category: 'Aircond'
     },
     {
       id: 'renovation',
       title: 'RENOVATION',
       subtitle: 'bina & ubah suai',
-      category: 'Construction & Renovation',
-      waText: 'Hi En Sulfan, saya berminat untuk kerja construction / renovation. Lokasi: '
+      label: 'Construction & Renovation',
+      category: 'Construction & Renovation'
+    },
+    {
+      id: 'lain-lain',
+      title: 'LAIN-LAIN',
+      subtitle: 'masalah elektrik / kerja lain',
+      label: 'Lain-lain',
+      category: 'Lain-lain',
+      wide: true
     }
   ],
 
@@ -192,7 +198,7 @@ window.SS_BAROKAH_CONFIG = {
       author: 'Sharon Alexander',
       location: 'Klang',
       rating: 5,
-      text: 'Kerja sangat kemas dan pantas. En Sulfan terangkan punca elektrik trip dengan jelas sebelum tukar MCB. Harga pun berpatutan.'
+      text: 'Kerja sangat kemas dan pantas. Pasukan SS BAROKAH ELECTRIC terangkan punca elektrik trip dengan jelas sebelum tukar MCB. Harga pun berpatutan.'
     },
     {
       id: 'rev-2',
@@ -206,7 +212,7 @@ window.SS_BAROKAH_CONFIG = {
       author: 'CS Fun',
       location: 'Klang',
       rating: 5,
-      text: 'Sangat profesional. Panggil untuk baiki wiring dan pasang aircond bilik tidur — hasil kerja bersih, tak tinggalkan habuk.'
+      text: 'Sangat profesional. Panggil SS BAROKAH ELECTRIC untuk baiki wiring dan pasang aircond bilik tidur — hasil kerja bersih, tak tinggalkan habuk.'
     },
     {
       id: 'rev-4',
@@ -220,14 +226,14 @@ window.SS_BAROKAH_CONFIG = {
       author: 'Zaini Zainalabidin',
       location: 'Klang',
       rating: 5,
-      text: 'Sudah beberapa kali guna khidmat SS Barokah untuk rumah dan kedai. Dari kerja DB box sampai ubah suai kecil, kualiti terbaik.'
+      text: 'Sudah beberapa kali guna khidmat SS BAROKAH ELECTRIC untuk rumah dan kedai. Dari kerja DB box sampai ubah suai kecil, kualiti terbaik.'
     },
     {
       id: 'rev-6',
       author: 'Pai Pai Law',
       location: 'Puchong',
       rating: 5,
-      text: 'Reliable electrician in Klang Valley. Fixed our warehouse lighting and checked all safety breakers thoroughly. Highly recommended.'
+      text: 'Reliable team in Klang Valley. Fixed our warehouse lighting and checked all safety breakers thoroughly. Highly recommended.'
     }
   ],
 
@@ -266,7 +272,7 @@ window.SS_BAROKAH_CONFIG = {
       id: 'doc-seed-1',
       doc_type: 'INVOICE',
       doc_no: 'SSB-INV-2026-001',
-      doc_date: '2026-12-09',
+      doc_date: '2026-12-23',
       client_name: 'EN AHMAD FAIZAL',
       client_phone: '019-345 6789',
       client_address: 'No 14, Jalan Anggerik Vanilla 31/93\nKota Kemuning, 40460 Shah Alam\nSelangor',
@@ -276,15 +282,17 @@ window.SS_BAROKAH_CONFIG = {
       items: [
         { desc: 'Pemeriksaan & Tukar MCB / ELCB DB Box', price: 150, qty: 1 },
         { desc: 'Pemasangan Kipas Siling (Baru / Tukar)', price: 85, qty: 2 },
-        { desc: 'Tambah Plug Point 13A + Wiring Baru', price: 140, qty: 2 }
+        { desc: 'Servis Aircond Chemical Wash (1.0–1.5HP)', price: 150, qty: 2 }
       ],
       tax_pct: 0,
+      discount_rm: 0,
+      deposit_rm: 0,
       bank_name: 'Maybank',
-      bank_account_no: 'Kemaskini di Profil Admin',
+      bank_account_no: '',
       bank_account_name: 'SS Barokah Electrical Enterprise',
       terms: 'Bayaran penuh perlu dijelaskan dalam tempoh 7 hari selepas kerja siap. Waranti workmanship 30 hari untuk kerja pemasangan & pembaikan.',
-      signature_text: 'Sulfan',
-      manager_name: 'EN SULFAN'
+      signature_text: 'SS Barokah',
+      manager_name: 'SS BAROKAH ELECTRIC'
     }
   ]
 };
