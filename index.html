@@ -313,53 +313,56 @@
   <div id="admin-view" class="admin-shell" aria-label="Portal Admin SS Barokah">
     <!-- Dark Navy Login Screen -->
     <div id="admin-login-screen" class="admin-login-screen no-print">
-      <div class="admin-login-top">
-        <button type="button" class="login-back-glass" id="login-back-btn">
-          <svg class="ico-sm" aria-hidden="true"><use href="#i-arrow-left"/></svg>Kembali ke Halaman Utama
-        </button>
-        <span style="font-size:12px;font-weight:800;letter-spacing:0.12em;color:rgba(255,255,255,0.85);text-transform:uppercase;">PORTAL PENGURUSAN</span>
-      </div>
       <div class="admin-login-body">
-        <div class="admin-login-card">
-          <div class="admin-login-brand">
-            <div class="login-icon-box" data-logo-target="login" aria-hidden="true"></div>
-            <div>
-              <h2>PORTAL ADMIN</h2>
-              <div class="admin-login-sub" id="login-brand-sub">SS BAROKAH ELECTRIC</div>
-            </div>
+        <div class="admin-login-wrap">
+          <div class="admin-login-top">
+            <button type="button" class="login-back-glass" id="login-back-btn">
+              <svg class="ico-sm" aria-hidden="true"><use href="#i-arrow-left"/></svg><span>Halaman Utama</span>
+            </button>
+            <span class="login-top-tag">PORTAL PENGURUSAN</span>
           </div>
 
-          <p class="admin-login-lead">
-            Log masuk untuk membuat Invois &amp; Quotation, serta mengemas kini logo, maklumat syarikat, galeri kerja dan ulasan Google.
-          </p>
-
-          <form id="admin-login-form" style="display:flex;flex-direction:column;gap:14px;">
-            <div class="f-group">
-              <label for="admin-email-input">Email Admin</label>
-              <input type="email" id="admin-email-input" name="username" autocomplete="username" class="f-input" placeholder="admin@ssbarokah.com" required>
-            </div>
-            <div class="f-group">
-              <label for="admin-pass-input">Password</label>
-              <div class="pw-wrap">
-                <input type="password" id="admin-pass-input" name="password" class="f-input" placeholder="••••••" autocomplete="current-password" style="padding-right:44px;" required>
-                <button type="button" class="pw-eye" id="toggle-pw-btn" aria-label="Tunjuk kata laluan" title="Tunjuk kata laluan">
-                  <svg aria-hidden="true"><use href="#i-eye"/></svg>
-                </button>
+          <div class="admin-login-card">
+            <div class="admin-login-brand">
+              <div class="login-icon-box" data-logo-target="login" aria-hidden="true"></div>
+              <div>
+                <h2>PORTAL ADMIN</h2>
+                <div class="admin-login-sub" id="login-brand-sub">SS BAROKAH ELECTRIC</div>
               </div>
             </div>
-            <label class="remember-row" for="admin-remember-chk">
-              <input type="checkbox" id="admin-remember-chk" checked>
-              <span class="remember-box" aria-hidden="true">
-                <svg><use href="#i-check"/></svg>
-              </span>
-              <span class="remember-text">Ingat saya di peranti ini</span>
-            </label>
-            <p id="admin-login-error" style="color:var(--danger);font-size:13px;font-weight:700;margin:0;display:none;"></p>
-            <button type="submit" class="pill-btn navy" style="width:100%;padding:13px 18px;font-size:15px;border-radius:12px;">Masuk ke Portal Admin</button>
-          </form>
-        </div>
 
-        <div class="admin-login-foot" id="login-foot-company">SS Barokah Electrical Enterprise · Sistem Pengurusan &amp; Invois</div>
+            <p class="admin-login-lead">
+              Log masuk untuk membuat Invois &amp; Quotation, serta mengemas kini logo, maklumat syarikat, galeri kerja dan ulasan Google.
+            </p>
+
+            <form id="admin-login-form" style="display:flex;flex-direction:column;gap:14px;">
+              <div class="f-group">
+                <label for="admin-email-input">Email Admin</label>
+                <input type="email" id="admin-email-input" name="username" autocomplete="username" class="f-input" placeholder="admin@ssbarokah.com" required>
+              </div>
+              <div class="f-group">
+                <label for="admin-pass-input">Password</label>
+                <div class="pw-wrap">
+                  <input type="password" id="admin-pass-input" name="password" class="f-input" placeholder="••••••" autocomplete="current-password" style="padding-right:44px;" required>
+                  <button type="button" class="pw-eye" id="toggle-pw-btn" aria-label="Tunjuk kata laluan" title="Tunjuk kata laluan">
+                    <svg aria-hidden="true"><use href="#i-eye"/></svg>
+                  </button>
+                </div>
+              </div>
+              <label class="remember-row" for="admin-remember-chk">
+                <input type="checkbox" id="admin-remember-chk" checked>
+                <span class="remember-box" aria-hidden="true">
+                  <svg><use href="#i-check"/></svg>
+                </span>
+                <span class="remember-text">Ingat saya di peranti ini</span>
+              </label>
+              <p id="admin-login-error" style="color:var(--danger);font-size:13px;font-weight:700;margin:0;display:none;"></p>
+              <button type="submit" class="pill-btn navy" style="width:100%;padding:13px 18px;font-size:15px;border-radius:12px;">Masuk ke Portal Admin</button>
+            </form>
+          </div>
+
+          <div class="admin-login-foot" id="login-foot-company">SS Barokah Electrical Enterprise · Sistem Pengurusan &amp; Invois</div>
+        </div>
       </div>
     </div>
 
