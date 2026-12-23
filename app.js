@@ -1393,16 +1393,7 @@
 
   function renderAdminWorkList() {
     const list = document.getElementById('admin-work-list');
-    const filtered = state.portfolio.filter((item) => matchesMonth(item.month));
-    const sumEl = document.getElementById('work-month-summary');
-    if (sumEl) sumEl.textContent = `${filtered.length} foto`;
-
-    if (!filtered.length) {
-      list.innerHTML = `<div class="admin-card" style="grid-column:1/-1;text-align:center;color:var(--muted);">Tiada foto kerja bagi ${esc(formatMonthLabel(selectedMonth))}.</div>`;
-      return;
-    }
-
-    list.innerHTML = filtered.map((item) => {
+    list.innerHTML = state.portfolio.map((item) => {
       const delKey = `work:${item.id}`;
       return `
         <div class="crud-photo-card">
@@ -1410,7 +1401,7 @@
           <div class="crud-photo-foot">
             <div>
               <div style="font-weight:700;font-size:14px;color:var(--navy-sidebar);">${esc(item.title)}</div>
-              <div style="font-size:12px;color:var(--muted);">${esc(item.category)}${item.month ? ` · ${esc(formatMonthLabel(item.month, true))}` : ''}</div>
+              <div style="font-size:12px;color:var(--muted);">${esc(item.category)}</div>
             </div>
             <div style="display:flex;gap:4px;">
               <button type="button" class="btn-edit-text" data-edit-work="${esc(item.id)}">Edit</button>
@@ -1459,22 +1450,13 @@
 
   function renderAdminReviewList() {
     const list = document.getElementById('admin-review-list');
-    const filtered = state.reviews.filter((rev) => matchesMonth(rev.month));
-    const sumEl = document.getElementById('rev-month-summary');
-    if (sumEl) sumEl.textContent = `${filtered.length} ulasan`;
-
-    if (!filtered.length) {
-      list.innerHTML = `<div class="admin-card" style="grid-column:1/-1;text-align:center;color:var(--muted);">Tiada ulasan pelanggan bagi ${esc(formatMonthLabel(selectedMonth))}.</div>`;
-      return;
-    }
-
-    list.innerHTML = filtered.map((rev) => {
+    list.innerHTML = state.reviews.map((rev) => {
       const delKey = `rev:${rev.id}`;
       return `
         <div class="crud-rev-card">
           <div>
             <div style="color:var(--amber);font-size:13px;letter-spacing:0.08em;margin-bottom:4px;">★★★★★</div>
-            <div style="font-weight:700;font-size:14.5px;color:var(--navy-sidebar);">${esc(rev.author)} · <span style="color:var(--muted);font-weight:500;">${esc(rev.location)}${rev.month ? ` · ${esc(formatMonthLabel(rev.month, true))}` : ''}</span></div>
+            <div style="font-weight:700;font-size:14.5px;color:var(--navy-sidebar);">${esc(rev.author)} · <span style="color:var(--muted);font-weight:500;">${esc(rev.location)}</span></div>
             <p style="margin:6px 0 0;font-size:13.5px;color:#475569;">“${esc(rev.text)}”</p>
           </div>
           <div style="text-align:right;">
