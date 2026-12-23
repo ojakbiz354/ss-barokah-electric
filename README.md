@@ -33,5 +33,5 @@ npx vercel --prod
 ## Cara Ubah Maklumat / Gambar Kerja
 - **Cara Pantas (Kod):** Edit fail `config.js` dan gantikan fail gambar di dalam folder `images/`.
 - **Portal Admin:** Buka pautan **`Portal Admin`** di bahagian bawah laman web (atau tambah `#admin` di hujung URL).
-  - PIN lalai: `barokah2026` *(sila tukar selepas log masuk di tab **Profil & WhatsApp**)*.
-  - Kemas kini nombor akaun bank syarikat di tab **Profil & WhatsApp** supaya terpapar pada Sebut Harga / Invois A4.
+  - Log masuk lalai: Email `admin@ssbarokah.com` · Password `admin123` *(boleh tukar kata laluan di tab **Profil & WhatsApp**)*.
+  - Kemas kini nombor akaun bank syarikat di tab **Profil & WhatsApp** supaya terpapar secara automatik pada setiap Sebut Harga & Invois A4.

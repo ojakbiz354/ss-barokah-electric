@@ -1,9 +1,33 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'ss_barokah_site_state_v1';
-  const SESSION_KEY = 'ss_barokah_admin_session_v1';
+  const STORAGE_KEY = 'ss_barokah_site_state_v2';
+  const SESSION_KEY = 'ss_barokah_admin_session_v2';
   const DEFAULTS = window.SS_BAROKAH_CONFIG;
+
+  const TAB_META = {
+    dokumen: {
+      title: 'INVOIS & QUOTATION',
+      desc: 'Bina, simpan, cetak PDF & hantar Invois atau Sebut Harga ke WhatsApp pelanggan.'
+    },
+    profil: {
+      title: 'PROFIL & WHATSAPP',
+      desc: 'Kemas kini nombor telefon, WhatsApp, maklumat bank invois dan waktu operasi.'
+    },
+    kerja: {
+      title: 'KERJA SEBENAR',
+      desc: 'Urus galeri foto projek rumah teres, premis dan gudang pada halaman utama.'
+    },
+    ulasan: {
+      title: 'ULASAN GOOGLE',
+      desc: 'Tambah atau padam testimoni pelanggan yang dipaparkan di bahagian Kata Pelanggan.'
+    }
+  };
+
+  const MONTHS_EN = [
+    'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
+    'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'
+  ];
 
   const clone = (obj) => JSON.parse(JSON.stringify(obj));
 
@@ -12,7 +36,9 @@
       business: clone(DEFAULTS.business),
       portfolio: clone(DEFAULTS.portfolio),
       reviews: clone(DEFAULTS.reviews),
-      adminPin: DEFAULTS.defaultAdminPin
+      documents: clone(DEFAULTS.seedDocuments),
+      adminEmail: DEFAULTS.defaultAdminEmail,
+      adminPassword: DEFAULTS.defaultAdminPassword
     };
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -22,7 +48,9 @@
         business: { ...base.business, ...(saved.business || {}) },
         portfolio: Array.isArray(saved.portfolio) && saved.portfolio.length ? saved.portfolio : base.portfolio,
         reviews: Array.isArray(saved.reviews) && saved.reviews.length ? saved.reviews : base.reviews,
-        adminPin: saved.adminPin || base.adminPin
+        documents: Array.isArray(saved.documents) ? saved.documents : base.documents,
+        adminEmail: saved.adminEmail || base.adminEmail,
+        adminPassword: saved.adminPassword || base.adminPassword
       };
     } catch {
       return base;
@@ -31,12 +59,9 @@
 
   let state = loadState();
   let selectedSwitchId = null;
-
-  // Quotation / Invoice state
-  let docItems = [
-    { desc: 'Troubleshoot Elektrik Trip & Pemeriksaan DB Box', qty: 1, price: 180 },
-    { desc: 'Pasang Kipas Siling (ruang tamu)', qty: 2, price: 90 }
-  ];
+  let activeAdminTab = 'dokumen';
+  let docSubView = 'editor'; // 'editor' | 'history'
+  let draft = state.documents.length ? clone(state.documents[0]) : createEmptyDraft('INVOICE');
 
   function saveState() {
     try {
@@ -55,8 +80,9 @@
       .replace(/'/g, '&#39;');
   }
 
-  function waLink(message) {
-    const num = (state.business.whatsappNumber || '60125753177').replace(/[^0-9]/g, '');
+  function waLink(message, customPhone) {
+    const raw = (customPhone || state.business.whatsappNumber || '60125753177').replace(/[^0-9]/g, '');
+    const num = raw.startsWith('60') ? raw : (raw.startsWith('0') ? `6${raw}` : raw);
     return `https://wa.me/${num}?text=${encodeURIComponent(message)}`;
   }
 
@@ -69,8 +95,73 @@
     showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
   }
 
+  function todayISO() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function nextDocNumber(type) {
+    const year = new Date().getFullYear();
+    const prefix = type === 'QUOTATION' ? `SSB-QT-${year}-` : `SSB-INV-${year}-`;
+    const matching = state.documents.filter((d) => String(d.doc_no || '').startsWith(prefix));
+    const maxNum = matching.reduce((acc, d) => {
+      const n = parseInt(String(d.doc_no).split('-').pop(), 10);
+      return Number.isFinite(n) ? Math.max(acc, n) : acc;
+    }, 0);
+    return `${prefix}${String(maxNum + 1).padStart(3, '0')}`;
+  }
+
+  function createEmptyDraft(type = 'INVOICE') {
+    const b = state.business;
+    return {
+      id: null,
+      doc_type: type,
+      doc_no: nextDocNumber(type),
+      doc_date: todayISO(),
+      client_name: '',
+      client_phone: '',
+      client_address: '',
+      site_title: 'LOKASI KERJA',
+      site_phone: '',
+      site_address: '',
+      items: [{ desc: '', price: 0, qty: 1 }],
+      tax_pct: 0,
+      bank_name: b.bankName || 'Maybank',
+      bank_account_no: b.bankAccountNo || '',
+      bank_account_name: b.bankAccountName || b.companyName,
+      terms: DEFAULTS.defaultTerms[type] || DEFAULTS.defaultTerms.INVOICE,
+      signature_text: b.signatureText || 'Sulfan',
+      manager_name: b.managerName || 'EN SULFAN'
+    };
+  }
+
+  function formatDateDots(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '-';
+    const [y, m, d] = iso.split('-');
+    return `${d}.${m}.${y}`;
+  }
+
+  function formatDateLong(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '-';
+    const [y, m, d] = iso.split('-');
+    return `${d} ${MONTHS_EN[Number(m) - 1] || m} ${y}`;
+  }
+
+  function formatRM(n) {
+    return `RM ${Number(n || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
+  function calcDocTotals(doc) {
+    const subtotal = (doc.items || []).reduce(
+      (sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty) || 0),
+      0
+    );
+    const taxPct = Number(doc.tax_pct) || 0;
+    const taxVal = subtotal * (taxPct / 100);
+    return { subtotal, taxPct, taxVal, grand: subtotal + taxVal };
+  }
+
   /* ======================================================================
-     PUBLIC SITE RENDERING
+     PUBLIC LANDING PAGE RENDERING
      ====================================================================== */
   function renderBusinessInfo() {
     const b = state.business;
@@ -80,6 +171,7 @@
     document.getElementById('top-phone-link').href = `tel:${b.phoneHref}`;
     document.getElementById('hero-area').textContent = b.areaHeadline;
     document.getElementById('hero-contact-name').textContent = b.contactName;
+    document.getElementById('hero-proof-text').textContent = b.ratingText || '5.0 · 84 ulasan Google';
     document.getElementById('hero-wa-label').textContent = `WhatsApp ${b.contactName}`;
     document.getElementById('hours-heading').textContent = b.hoursLabel;
     document.getElementById('hours-detail').textContent = b.hoursDetail;
@@ -93,8 +185,6 @@
     footerTel.textContent = b.phoneDisplay;
 
     document.getElementById('footer-copy').textContent = `${b.companyName} · ${b.areaSummary}`;
-    document.getElementById('admin-company-sub').textContent = b.companyName.toUpperCase();
-
     document.getElementById('dock-wa-label').textContent = `WhatsApp ${b.contactName}`;
     document.getElementById('dock-call-btn').href = `tel:${b.phoneHref}`;
     document.getElementById('dock-call-btn').setAttribute('aria-label', `Telefon ${b.phoneDisplay}`);
@@ -161,8 +251,7 @@
 
   function renderStats() {
     const st = DEFAULTS.ratingStats;
-    const strip = document.getElementById('stats-strip');
-    strip.innerHTML = `
+    document.getElementById('stats-strip').innerHTML = `
       <div class="stat-cell lead">
         <div class="stat-num">${esc(st.score)}</div>
         <div class="stat-label">${esc(st.totalText)}</div>
@@ -191,8 +280,7 @@
     grid.querySelectorAll('.work-card').forEach((card) => {
       card.addEventListener('click', () => {
         const item = state.portfolio[Number(card.dataset.workIdx)];
-        if (!item) return;
-        openLightbox(item);
+        if (item) openLightbox(item);
       });
     });
   }
@@ -217,16 +305,13 @@
         renderSwitches();
         updateWhatsAppPreview();
         const board = document.getElementById('switch-board');
-        if (board) {
-          board.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
+        if (board) board.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
     });
   }
 
   function renderReviews() {
-    const grid = document.getElementById('reviews-grid');
-    grid.innerHTML = state.reviews.map((rev) => `
+    document.getElementById('reviews-grid').innerHTML = state.reviews.map((rev) => `
       <blockquote class="rev-card">
         <div>
           <div class="rev-stars" aria-label="${esc(rev.rating || 5)} daripada 5 bintang">${'★'.repeat(rev.rating || 5)}</div>
@@ -240,15 +325,14 @@
   }
 
   function renderCoverage() {
-    const el = document.getElementById('coverage-chips');
-    el.innerHTML = DEFAULTS.coverageAreas.map((area, idx) => {
+    document.getElementById('coverage-chips').innerHTML = DEFAULTS.coverageAreas.map((area, idx) => {
       const isLast = idx === DEFAULTS.coverageAreas.length - 1;
       return `<span class="chip${isLast ? ' muted' : ''}">${esc(area)}</span>`;
     }).join('');
   }
 
   /* ======================================================================
-     LIGHTBOX
+     LIGHTBOX & REVEAL
      ====================================================================== */
   function openLightbox(item) {
     document.getElementById('lightbox-img').src = item.image;
@@ -263,9 +347,6 @@
     document.getElementById('lightbox-modal').classList.remove('open');
   }
 
-  /* ======================================================================
-     SCROLL REVEAL
-     ====================================================================== */
   function initReveal() {
     const els = document.querySelectorAll('.rv');
     if (!('IntersectionObserver' in window)) {
@@ -286,16 +367,18 @@
   /* ======================================================================
      PORTAL ADMIN (#admin)
      ====================================================================== */
-  function isAdminAuthenticated() {
-    return sessionStorage.getItem(SESSION_KEY) === '1';
+  function getAdminSession() {
+    try {
+      return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+    } catch {
+      return null;
+    }
   }
 
   function openAdminView() {
     document.getElementById('public-site').classList.add('hidden');
     document.getElementById('admin-view').classList.add('active');
-    if (window.location.hash !== '#admin') {
-      history.replaceState(null, '', '#admin');
-    }
+    if (window.location.hash !== '#admin') history.replaceState(null, '', '#admin');
     window.scrollTo(0, 0);
     syncAdminAuthUI();
   }
@@ -303,211 +386,348 @@
   function closeAdminView() {
     document.getElementById('admin-view').classList.remove('active');
     document.getElementById('public-site').classList.remove('hidden');
-    if (window.location.hash === '#admin') {
-      history.replaceState(null, '', window.location.pathname);
-    }
+    if (window.location.hash === '#admin') history.replaceState(null, '', window.location.pathname);
     window.scrollTo(0, 0);
   }
 
   function syncAdminAuthUI() {
-    const authed = isAdminAuthenticated();
-    document.getElementById('admin-login-box').style.display = authed ? 'none' : 'block';
-    document.getElementById('admin-dashboard').style.display = authed ? 'block' : 'none';
-    document.getElementById('admin-logout-btn').style.display = authed ? 'inline-flex' : 'none';
-    if (authed) {
+    const session = getAdminSession();
+    const loginScreen = document.getElementById('admin-login-screen');
+    const workspace = document.getElementById('admin-workspace');
+
+    if (session && session.email) {
+      loginScreen.style.display = 'none';
+      workspace.classList.add('active');
+      document.getElementById('sidebar-admin-email').textContent = session.email;
+      setAdminTab(activeAdminTab);
+      hydrateDraftIntoForm();
+      renderPresetChips();
+      renderItemsEditor();
+      renderA4Preview();
+      renderDocHistory();
       populateProfileForm();
-      renderQuotePresets();
-      renderDocItemsEditor();
-      updatePrintPreview();
       renderAdminWorkList();
       renderAdminReviewList();
+    } else {
+      loginScreen.style.display = 'flex';
+      workspace.classList.remove('active');
     }
   }
 
-  function populateProfileForm() {
-    const b = state.business;
-    document.getElementById('cfg-company').value = b.companyName || '';
-    document.getElementById('cfg-contact').value = b.contactName || '';
-    document.getElementById('cfg-phone').value = b.phoneDisplay || '';
-    document.getElementById('cfg-wa').value = b.whatsappNumber || '';
-    document.getElementById('cfg-email').value = b.email || '';
-    document.getElementById('cfg-hours').value = b.hoursDetail || '';
-    document.getElementById('cfg-bank-name').value = b.bankName || '';
-    document.getElementById('cfg-bank-no').value = b.bankAccountNo || '';
-    document.getElementById('cfg-pin').value = '';
+  function setAdminTab(tabId) {
+    activeAdminTab = tabId;
+    const meta = TAB_META[tabId] || TAB_META.dokumen;
+    document.getElementById('admin-page-title').textContent = meta.title;
+    document.getElementById('admin-page-desc').textContent = meta.desc;
+
+    document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
+      const active = btn.dataset.adminTab === tabId;
+      btn.classList.toggle('active', active);
+      if (btn.hasAttribute('aria-selected')) btn.setAttribute('aria-selected', String(active));
+    });
+
+    document.querySelectorAll('.admin-panel').forEach((panel) => {
+      panel.classList.toggle('active', panel.id === `panel-${tabId}`);
+    });
   }
 
-  /* ---- Quotation & Invoice Generator ---- */
-  function renderQuotePresets() {
-    const el = document.getElementById('quote-presets');
+  function setDocSubView(view) {
+    docSubView = view;
+    const isEditor = view === 'editor';
+    document.getElementById('doc-editor-subview').style.display = isEditor ? 'grid' : 'none';
+    document.getElementById('doc-history-subview').style.display = isEditor ? 'none' : 'block';
+    document.getElementById('subview-editor-btn').classList.toggle('amber', isEditor);
+    document.getElementById('subview-history-btn').classList.toggle('amber', !isEditor);
+  }
+
+  /* ---- Invoice & Quotation Editor ---- */
+  function hydrateDraftIntoForm() {
+    const isInv = draft.doc_type === 'INVOICE';
+    document.getElementById('seg-inv-btn').classList.toggle('active', isInv);
+    document.getElementById('seg-qt-btn').classList.toggle('active', !isInv);
+    document.getElementById('f-doc-no').value = draft.doc_no || '';
+    document.getElementById('f-doc-date').value = draft.doc_date || todayISO();
+    document.getElementById('f-client-name').value = draft.client_name || '';
+    document.getElementById('f-client-phone').value = draft.client_phone || '';
+    document.getElementById('f-client-addr').value = draft.client_address || '';
+    document.getElementById('f-site-title').value = draft.site_title || '';
+    document.getElementById('f-site-phone').value = draft.site_phone || '';
+    document.getElementById('f-site-addr').value = draft.site_address || '';
+    document.getElementById('f-tax').value = draft.tax_pct ?? 0;
+    document.getElementById('f-bank-name').value = draft.bank_name || '';
+    document.getElementById('f-bank-no').value = draft.bank_account_no || '';
+    document.getElementById('f-bank-owner').value = draft.bank_account_name || '';
+    document.getElementById('f-terms').value = draft.terms || '';
+    document.getElementById('f-sign-text').value = draft.signature_text || '';
+    document.getElementById('f-manager-name').value = draft.manager_name || '';
+  }
+
+  function renderPresetChips() {
+    const el = document.getElementById('preset-chips');
     el.innerHTML = DEFAULTS.quotePresets.map((p, idx) => `
-      <button type="button" class="preset-chip" data-preset-idx="${idx}">
-        + ${esc(p.label)} (RM ${p.unitPrice})
-      </button>
+      <button type="button" class="preset-chip" data-preset="${idx}">+ ${esc(p.short)}</button>
     `).join('');
 
-    el.querySelectorAll('.preset-chip').forEach((btn) => {
+    el.querySelectorAll('[data-preset]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const p = DEFAULTS.quotePresets[Number(btn.dataset.presetIdx)];
+        const p = DEFAULTS.quotePresets[Number(btn.dataset.preset)];
         if (!p) return;
-        docItems.push({ desc: p.label, qty: 1, price: p.unitPrice });
-        renderDocItemsEditor();
-        updatePrintPreview();
+        if (draft.items.length === 1 && !draft.items[0].desc && !draft.items[0].price) {
+          draft.items[0] = { desc: p.desc, price: p.price, qty: 1 };
+        } else {
+          draft.items.push({ desc: p.desc, price: p.price, qty: 1 });
+        }
+        renderItemsEditor();
+        renderA4Preview();
       });
     });
   }
 
-  function renderDocItemsEditor() {
-    const tbody = document.getElementById('doc-items-body');
-    tbody.innerHTML = docItems.map((item, idx) => {
-      const lineTotal = (Number(item.qty) || 0) * (Number(item.price) || 0);
-      return `
-        <tr>
-          <td><input type="text" value="${esc(item.desc)}" data-idx="${idx}" data-field="desc"></td>
-          <td><input type="number" min="1" step="1" value="${esc(item.qty)}" data-idx="${idx}" data-field="qty"></td>
-          <td><input type="number" min="0" step="1" value="${esc(item.price)}" data-idx="${idx}" data-field="price"></td>
-          <td style="text-align:right;font-weight:700;">RM ${lineTotal.toFixed(2)}</td>
-          <td><button type="button" class="btn btn-danger" style="padding:5px 9px;" data-del-item="${idx}" aria-label="Padam baris">&times;</button></td>
-        </tr>
-      `;
-    }).join('');
+  function renderItemsEditor() {
+    const list = document.getElementById('items-editor-list');
+    list.innerHTML = draft.items.map((it, idx) => `
+      <div class="item-editor-card">
+        <div class="item-editor-top">
+          <span class="item-editor-badge">Item #${idx + 1}</span>
+          <button type="button" class="btn-del-text" data-del-row="${idx}">Hapus</button>
+        </div>
+        <div class="field-grid-2">
+          <div class="f-group full">
+            <input type="text" class="f-input" placeholder="Keterangan kerja / bahan" value="${esc(it.desc)}" data-row="${idx}" data-key="desc">
+          </div>
+          <div class="f-group">
+            <label>Harga Seunit (RM)</label>
+            <input type="number" class="f-input" min="0" step="0.01" value="${esc(it.price)}" data-row="${idx}" data-key="price">
+          </div>
+          <div class="f-group">
+            <label>Kuantiti</label>
+            <input type="number" class="f-input" min="1" step="1" value="${esc(it.qty)}" data-row="${idx}" data-key="qty">
+          </div>
+        </div>
+      </div>
+    `).join('');
 
-    tbody.querySelectorAll('input').forEach((input) => {
+    list.querySelectorAll('[data-row]').forEach((input) => {
       input.addEventListener('input', () => {
-        const idx = Number(input.dataset.idx);
-        const field = input.dataset.field;
-        docItems[idx][field] = field === 'desc' ? input.value : Number(input.value || 0);
-        const rowTotalCell = input.closest('tr').children[3];
-        const lt = (Number(docItems[idx].qty) || 0) * (Number(docItems[idx].price) || 0);
-        rowTotalCell.textContent = `RM ${lt.toFixed(2)}`;
-        updatePrintPreview();
+        const idx = Number(input.dataset.row);
+        const key = input.dataset.key;
+        draft.items[idx][key] = key === 'desc' ? input.value : Number(input.value || 0);
+        renderA4Preview();
       });
     });
 
-    tbody.querySelectorAll('[data-del-item]').forEach((btn) => {
+    list.querySelectorAll('[data-del-row]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        docItems.splice(Number(btn.dataset.delItem), 1);
-        renderDocItemsEditor();
-        updatePrintPreview();
+        draft.items.splice(Number(btn.dataset.delRow), 1);
+        if (!draft.items.length) draft.items.push({ desc: '', price: 0, qty: 1 });
+        renderItemsEditor();
+        renderA4Preview();
       });
     });
   }
 
-  function formatRM(n) {
-    return `RM ${Number(n || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  function renderA4Preview() {
+    const b = state.business;
+    const isInv = draft.doc_type === 'INVOICE';
+    const totals = calcDocTotals(draft);
+
+    document.getElementById('p-slogan').textContent = (b.companyName || '').toUpperCase();
+    document.getElementById('p-doc-type').textContent = isInv ? 'INVOICE' : 'QUOTATION';
+    document.getElementById('p-date-dot').textContent = `DATE. ${formatDateDots(draft.doc_date)}`;
+    document.getElementById('p-to-label').textContent = isInv ? 'INVOICE TO' : 'QUOTATION TO';
+    document.getElementById('p-client-name').textContent = draft.client_name || '-';
+    document.getElementById('p-client-addr').textContent = draft.client_address || '-';
+    document.getElementById('p-client-phone').textContent = draft.client_phone || '';
+
+    document.getElementById('p-site-title').textContent = draft.site_title || 'LOKASI KERJA';
+    document.getElementById('p-site-addr').textContent = draft.site_address || draft.client_address || '-';
+    document.getElementById('p-site-phone').textContent = draft.site_phone || draft.client_phone || '';
+
+    document.getElementById('p-meta-date').textContent = `DATE: ${formatDateLong(draft.doc_date)}`;
+    document.getElementById('p-meta-no').textContent = `${isInv ? 'INVOICE NO' : 'QUOTATION NO'}: ${draft.doc_no || '-'}`;
+
+    const tbody = document.getElementById('p-items-tbody');
+    const validItems = draft.items.filter((it) => it.desc || Number(it.price) > 0);
+    if (!validItems.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px;">Belum ada item kerja.</td></tr>';
+    } else {
+      tbody.innerHTML = validItems.map((it, idx) => {
+        const lineTotal = (Number(it.price) || 0) * (Number(it.qty) || 0);
+        return `
+          <tr>
+            <td>${idx + 1}.</td>
+            <td>${esc(it.desc || '-')}</td>
+            <td class="r">${formatRM(it.price)}</td>
+            <td class="c">${esc(it.qty)}</td>
+            <td class="r"><strong>${formatRM(lineTotal)}</strong></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('p-due-label').textContent = isInv ? 'TOTAL DUE' : 'TOTAL AMOUNT';
+    document.getElementById('p-striped-total').textContent = formatRM(totals.grand);
+    document.getElementById('p-subtotal').textContent = formatRM(totals.subtotal);
+    document.getElementById('p-tax-label').textContent = totals.taxPct > 0 ? `TAX (${totals.taxPct}%):` : 'TAX:';
+    document.getElementById('p-tax-val').textContent = totals.taxPct > 0 ? formatRM(totals.taxVal) : '0';
+    document.getElementById('p-grand-total').textContent = formatRM(totals.grand);
+
+    document.getElementById('p-pay-acc').textContent = draft.bank_account_no || '-';
+    document.getElementById('p-pay-owner').textContent = draft.bank_account_name || b.companyName;
+    document.getElementById('p-pay-bank').textContent = draft.bank_name || '-';
+    document.getElementById('p-terms-text').textContent = draft.terms || '-';
+    document.getElementById('p-sign-script').textContent = draft.signature_text || 'Sulfan';
+    document.getElementById('p-manager-name').textContent = draft.manager_name || 'EN SULFAN';
+
+    document.getElementById('p-foot-email').textContent = b.email || 'ssbarokahelectric@gmail.com';
+    document.getElementById('p-foot-phone').textContent = b.phoneDisplay;
+    document.getElementById('p-foot-addr').textContent = `${b.address || 'Klang Valley'} · ssbarokahelectric`;
+    document.getElementById('p-foot-contact').textContent = `Tel / WhatsApp: ${b.phoneDisplay}`;
   }
 
-  function updatePrintPreview() {
-    const b = state.business;
-    const docType = document.getElementById('doc-type').value;
-    const docNo = document.getElementById('doc-number').value || '-';
-    const docDate = document.getElementById('doc-date').value || new Date().toISOString().slice(0, 10);
-    const custName = document.getElementById('doc-customer').value || 'Pelanggan';
-    const custPhone = document.getElementById('doc-customer-phone').value || '';
-    const custAddr = document.getElementById('doc-customer-addr').value || '';
-    const taxPct = Number(document.getElementById('doc-tax').value || 0);
+  function renderDocHistory() {
+    document.getElementById('history-count').textContent = state.documents.length;
+    const list = document.getElementById('doc-history-list');
+    if (!state.documents.length) {
+      list.innerHTML = '<div class="admin-card" style="text-align:center;color:var(--muted);">Belum ada Invois atau Quotation tersimpan.</div>';
+      return;
+    }
 
-    document.getElementById('p-company').textContent = (b.companyName || '').toUpperCase();
-    document.getElementById('p-company-sub').textContent = b.areaSummary || '';
-    document.getElementById('p-company-contact').textContent =
-      `Tel/WhatsApp: ${b.phoneDisplay}${b.email ? ` · ${b.email}` : ''}`;
-
-    document.getElementById('p-doc-type').textContent = docType;
-    document.getElementById('p-doc-no').textContent = docNo;
-    document.getElementById('p-doc-date').textContent = docDate;
-    document.getElementById('p-cust-name').textContent = custName;
-    document.getElementById('p-cust-phone').textContent = custPhone;
-    document.getElementById('p-cust-addr').textContent = custAddr;
-
-    const pBody = document.getElementById('p-items-body');
-    let subtotal = 0;
-    pBody.innerHTML = docItems.map((item, idx) => {
-      const total = (Number(item.qty) || 0) * (Number(item.price) || 0);
-      subtotal += total;
+    list.innerHTML = state.documents.map((doc) => {
+      const totals = calcDocTotals(doc);
+      const isQt = doc.doc_type === 'QUOTATION';
       return `
-        <tr>
-          <td>${idx + 1}</td>
-          <td>${esc(item.desc)}</td>
-          <td class="num">${esc(item.qty)}</td>
-          <td class="num">${formatRM(item.price)}</td>
-          <td class="num"><strong>${formatRM(total)}</strong></td>
-        </tr>
+        <div class="history-card">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <span class="doc-badge ${isQt ? 'qt' : 'inv'}">${esc(doc.doc_type)}</span>
+              <strong style="color:var(--navy-sidebar);font-size:15px;">${esc(doc.doc_no)}</strong>
+              <span style="font-size:13px;color:var(--muted);">${esc(formatDateDots(doc.doc_date))}</span>
+            </div>
+            <div style="font-weight:700;font-size:15px;">${esc(doc.client_name || 'Tanpa Nama')}</div>
+            <div style="font-size:13px;color:var(--muted);">${esc(doc.client_phone || '-')} · <strong style="color:var(--navy-sidebar);">${formatRM(totals.grand)}</strong></div>
+          </div>
+          <div class="history-actions">
+            <button type="button" class="pill-btn" data-edit-doc="${esc(doc.id)}">Buka / Edit</button>
+            ${isQt ? `<button type="button" class="pill-btn amber" data-convert-doc="${esc(doc.id)}">Jadikan Invois</button>` : ''}
+            <button type="button" class="btn-del-text" data-delete-doc="${esc(doc.id)}">Hapus</button>
+          </div>
+        </div>
       `;
     }).join('');
 
-    const taxVal = subtotal * (taxPct / 100);
-    const grand = subtotal + taxVal;
+    list.querySelectorAll('[data-edit-doc]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const found = state.documents.find((d) => d.id === btn.dataset.editDoc);
+        if (!found) return;
+        draft = clone(found);
+        hydrateDraftIntoForm();
+        renderItemsEditor();
+        renderA4Preview();
+        setDocSubView('editor');
+      });
+    });
 
-    document.getElementById('p-subtotal').textContent = formatRM(subtotal);
-    const taxRow = document.getElementById('p-tax-row');
-    if (taxPct > 0) {
-      taxRow.style.display = 'flex';
-      document.getElementById('p-tax-label').textContent = `Cukai / SST (${taxPct}%)`;
-      document.getElementById('p-tax-val').textContent = formatRM(taxVal);
-    } else {
-      taxRow.style.display = 'none';
-    }
-    document.getElementById('p-grand-total').textContent = formatRM(grand);
+    list.querySelectorAll('[data-convert-doc]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const found = state.documents.find((d) => d.id === btn.dataset.convertDoc);
+        if (!found) return;
+        draft = {
+          ...clone(found),
+          id: null,
+          doc_type: 'INVOICE',
+          doc_no: nextDocNumber('INVOICE'),
+          doc_date: todayISO(),
+          terms: DEFAULTS.defaultTerms.INVOICE
+        };
+        hydrateDraftIntoForm();
+        renderItemsEditor();
+        renderA4Preview();
+        setDocSubView('editor');
+        showToast('Quotation ditukar kepada draf Invois baharu. Klik Simpan untuk rekodkan.');
+      });
+    });
 
-    document.getElementById('p-bank-info').innerHTML = `
-      <div><strong>${esc(b.bankName || 'Bank')}</strong> · ${esc(b.bankAccountNo || '-')}</div>
-      <div>Akaun: ${esc(b.bankAccountName || b.companyName)}</div>
-    `;
-    document.getElementById('p-signature').textContent = b.contactName || 'En Sulfan';
-    document.getElementById('p-sign-company').textContent = b.companyName || '';
+    list.querySelectorAll('[data-delete-doc]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.documents = state.documents.filter((d) => d.id !== btn.dataset.deleteDoc);
+        saveState();
+        renderDocHistory();
+        showToast('Dokumen telah dipadam.');
+      });
+    });
   }
 
-  function shareDocViaWhatsApp() {
-    const b = state.business;
-    const docType = document.getElementById('doc-type').value;
-    const docNo = document.getElementById('doc-number').value;
-    const custName = document.getElementById('doc-customer').value || 'Pelanggan';
-    const custPhoneRaw = (document.getElementById('doc-customer-phone').value || '').replace(/[^0-9]/g, '');
-    const taxPct = Number(document.getElementById('doc-tax').value || 0);
+  function saveCurrentDoc() {
+    if (!draft.client_name.trim()) {
+      showToast('Sila masukkan Nama Pelanggan terlebih dahulu.');
+      document.getElementById('f-client-name').focus();
+      return;
+    }
+    const copy = clone(draft);
+    if (!copy.id) {
+      copy.id = `doc-${Date.now()}`;
+      draft.id = copy.id;
+      state.documents.unshift(copy);
+    } else {
+      const idx = state.documents.findIndex((d) => d.id === copy.id);
+      if (idx >= 0) state.documents[idx] = copy;
+      else state.documents.unshift(copy);
+    }
+    saveState();
+    renderDocHistory();
+    showToast(`${copy.doc_type} ${copy.doc_no} berjaya disimpan.`);
+  }
 
-    let subtotal = 0;
-    const lines = docItems.map((it, i) => {
-      const t = (Number(it.qty) || 0) * (Number(it.price) || 0);
-      subtotal += t;
-      return `${i + 1}. ${it.desc} (${it.qty} × RM ${Number(it.price).toFixed(2)}) = RM ${t.toFixed(2)}`;
-    });
-    const grand = subtotal * (1 + taxPct / 100);
+  function shareDocWhatsApp() {
+    const b = state.business;
+    const totals = calcDocTotals(draft);
+    const lines = draft.items
+      .filter((it) => it.desc || Number(it.price) > 0)
+      .map((it, i) => `${i + 1}. ${it.desc} (${it.qty} × ${formatRM(it.price)}) = ${formatRM(it.price * it.qty)}`);
 
     const msg = [
-      `*${docType} · ${b.companyName}*`,
-      `No: ${docNo}`,
-      `Kepada: ${custName}`,
+      `*${draft.doc_type} · ${b.companyName}*`,
+      `No: ${draft.doc_no} | Tarikh: ${formatDateDots(draft.doc_date)}`,
+      `Kepada: ${draft.client_name || 'Pelanggan'}`,
       '',
       ...lines,
       '',
-      `*JUMLAH BESAR: ${formatRM(grand)}*`,
-      `Bayaran ke: ${b.bankName} (${b.bankAccountNo})`,
+      `*JUMLAH BESAR: ${formatRM(totals.grand)}*`,
+      `Bayaran: ${draft.bank_name} · ${draft.bank_account_no} (${draft.bank_account_name})`,
       `Terima kasih · ${b.contactName} (${b.phoneDisplay})`
     ].join('\n');
 
-    let targetPhone = '';
-    if (custPhoneRaw) {
-      targetPhone = custPhoneRaw.startsWith('60') ? custPhoneRaw : (custPhoneRaw.startsWith('0') ? `6${custPhoneRaw}` : custPhoneRaw);
-    }
-    const url = targetPhone
-      ? `https://wa.me/${targetPhone}?text=${encodeURIComponent(msg)}`
-      : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    const url = draft.client_phone ? waLink(msg, draft.client_phone) : `https://wa.me/?text=${encodeURIComponent(msg)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   }
 
-  /* ---- Admin Portfolio & Reviews Lists ---- */
+  /* ---- Profile, Portfolio & Reviews CRUD ---- */
+  function populateProfileForm() {
+    const b = state.business;
+    document.getElementById('prof-phone').value = b.phoneDisplay || '';
+    document.getElementById('prof-wa').value = b.whatsappNumber || '';
+    document.getElementById('prof-email').value = b.email || '';
+    document.getElementById('prof-bank-name').value = b.bankName || '';
+    document.getElementById('prof-bank-no').value = b.bankAccountNo || '';
+    document.getElementById('prof-bank-owner').value = b.bankAccountName || b.companyName;
+    document.getElementById('prof-rating').value = b.ratingText || '';
+    document.getElementById('prof-hours').value = b.hoursDetail || '';
+    document.getElementById('prof-new-pass').value = '';
+  }
+
   function renderAdminWorkList() {
     const list = document.getElementById('admin-work-list');
     list.innerHTML = state.portfolio.map((item, idx) => `
-      <div class="admin-list-item">
-        <div style="display:flex;align-items:center;gap:12px;">
-          <img src="${esc(item.image)}" alt="${esc(item.title)}" class="admin-list-thumb">
+      <div class="crud-photo-card">
+        <img src="${esc(item.image)}" alt="${esc(item.title)}">
+        <div class="crud-photo-foot">
           <div>
-            <div style="font-weight:700;color:var(--navy);">${esc(item.title)}</div>
-            <div style="font-size:12.5px;color:var(--muted);">${esc(item.category)}${item.caption ? ` · ${esc(item.caption)}` : ''}</div>
+            <div style="font-weight:700;font-size:14px;color:var(--navy-sidebar);">${esc(item.title)}</div>
+            <div style="font-size:12px;color:var(--muted);">${esc(item.category)}</div>
           </div>
+          <button type="button" class="btn-del-text" data-del-work="${idx}">Hapus</button>
         </div>
-        <button type="button" class="btn btn-danger" data-del-work="${idx}">Padam</button>
       </div>
     `).join('');
 
@@ -517,7 +737,7 @@
         saveState();
         renderPortfolio();
         renderAdminWorkList();
-        showToast('Item galeri dipadam.');
+        showToast('Foto kerja telah dipadam.');
       });
     });
   }
@@ -525,12 +745,15 @@
   function renderAdminReviewList() {
     const list = document.getElementById('admin-review-list');
     list.innerHTML = state.reviews.map((rev, idx) => `
-      <div class="admin-list-item">
+      <div class="crud-rev-card">
         <div>
-          <div style="font-weight:700;color:var(--navy);">${esc(rev.author)} · <span style="color:var(--muted);font-weight:500;">${esc(rev.location)}</span></div>
-          <div style="font-size:13.5px;color:var(--muted);margin-top:3px;">“${esc(rev.text)}”</div>
+          <div style="color:var(--amber);font-size:13px;letter-spacing:0.08em;margin-bottom:4px;">★★★★★</div>
+          <div style="font-weight:700;font-size:14.5px;color:var(--navy-sidebar);">${esc(rev.author)} · <span style="color:var(--muted);font-weight:500;">${esc(rev.location)}</span></div>
+          <p style="margin:6px 0 0;font-size:13.5px;color:#475569;">“${esc(rev.text)}”</p>
         </div>
-        <button type="button" class="btn btn-danger" data-del-rev="${idx}">Padam</button>
+        <div style="text-align:right;">
+          <button type="button" class="btn-del-text" data-del-rev="${idx}">Hapus</button>
+        </div>
       </div>
     `).join('');
 
@@ -540,7 +763,7 @@
         saveState();
         renderReviews();
         renderAdminReviewList();
-        showToast('Ulasan dipadam.');
+        showToast('Ulasan telah dipadam.');
       });
     });
   }
@@ -568,7 +791,7 @@
   }
 
   /* ======================================================================
-     EVENT WIRING & BOOT
+     EVENT WIRING
      ====================================================================== */
   function bindEvents() {
     document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
@@ -580,103 +803,193 @@
     });
 
     document.getElementById('open-admin-btn').addEventListener('click', openAdminView);
-    document.getElementById('back-to-site-btn').addEventListener('click', closeAdminView);
+    ['login-back-btn', 'sidebar-back-btn', 'header-back-btn', 'mob-back-btn'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', closeAdminView);
+    });
 
     document.getElementById('admin-login-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const pin = document.getElementById('admin-pin-input').value.trim();
+      const email = document.getElementById('admin-email-input').value.trim().toLowerCase();
+      const pass = document.getElementById('admin-pass-input').value.trim();
       const err = document.getElementById('admin-login-error');
-      if (pin === state.adminPin) {
-        sessionStorage.setItem(SESSION_KEY, '1');
+
+      if (email === state.adminEmail.toLowerCase() && pass === state.adminPassword) {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ email }));
         err.style.display = 'none';
-        document.getElementById('admin-pin-input').value = '';
+        document.getElementById('admin-pass-input').value = '';
         syncAdminAuthUI();
         showToast('Berjaya log masuk Portal Admin.');
       } else {
-        err.textContent = 'PIN admin tidak tepat. Cuba semula.';
+        err.textContent = 'Email atau password tidak tepat. Cuba semula.';
         err.style.display = 'block';
       }
     });
 
-    document.getElementById('admin-logout-btn').addEventListener('click', () => {
-      sessionStorage.removeItem(SESSION_KEY);
-      syncAdminAuthUI();
-      showToast('Anda telah log keluar.');
-    });
-
-    // Admin Tabs
-    document.querySelectorAll('.tab-btn').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach((t) => {
-          t.classList.remove('active');
-          t.setAttribute('aria-selected', 'false');
-        });
-        document.querySelectorAll('.admin-panel').forEach((p) => p.classList.remove('active'));
-        tab.classList.add('active');
-        tab.setAttribute('aria-selected', 'true');
-        document.getElementById(tab.dataset.tab).classList.add('active');
+    ['sidebar-logout-btn', 'mob-logout-btn'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', () => {
+        localStorage.removeItem(SESSION_KEY);
+        syncAdminAuthUI();
+        showToast('Anda telah keluar akaun.');
       });
     });
 
-    // Quotation / Invoice listeners
-    document.getElementById('doc-date').value = new Date().toISOString().slice(0, 10);
-    ['doc-type', 'doc-number', 'doc-date', 'doc-customer', 'doc-customer-phone', 'doc-customer-addr', 'doc-tax'].forEach((id) => {
-      document.getElementById(id).addEventListener('input', updatePrintPreview);
-      document.getElementById(id).addEventListener('change', updatePrintPreview);
+    document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => setAdminTab(btn.dataset.adminTab));
     });
 
-    document.getElementById('add-doc-item-btn').addEventListener('click', () => {
-      docItems.push({ desc: 'Kerja elektrik / servis tambahan', qty: 1, price: 100 });
-      renderDocItemsEditor();
-      updatePrintPreview();
+    // Document Sub-views & Actions
+    document.getElementById('subview-editor-btn').addEventListener('click', () => setDocSubView('editor'));
+    document.getElementById('subview-history-btn').addEventListener('click', () => {
+      renderDocHistory();
+      setDocSubView('history');
     });
 
-    document.getElementById('print-doc-btn').addEventListener('click', () => window.print());
-    document.getElementById('wa-doc-btn').addEventListener('click', shareDocViaWhatsApp);
+    document.getElementById('new-inv-btn').addEventListener('click', () => {
+      draft = createEmptyDraft('INVOICE');
+      hydrateDraftIntoForm();
+      renderItemsEditor();
+      renderA4Preview();
+      setDocSubView('editor');
+      showToast('Draf Invois baharu dicipta.');
+    });
 
-    // Profile save
+    document.getElementById('new-qt-btn').addEventListener('click', () => {
+      draft = createEmptyDraft('QUOTATION');
+      hydrateDraftIntoForm();
+      renderItemsEditor();
+      renderA4Preview();
+      setDocSubView('editor');
+      showToast('Draf Quotation baharu dicipta.');
+    });
+
+    document.getElementById('save-doc-btn').addEventListener('click', saveCurrentDoc);
+    document.getElementById('wa-doc-btn').addEventListener('click', shareDocWhatsApp);
+    document.getElementById('print-doc-btn').addEventListener('click', () => {
+      if (docSubView !== 'editor') {
+        setDocSubView('editor');
+        setTimeout(() => window.print(), 120);
+      } else {
+        window.print();
+      }
+    });
+
+    // Toggle INVOICE / QUOTATION
+    document.querySelectorAll('[data-doctype]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextType = btn.dataset.doctype;
+        if (draft.doc_type === nextType) return;
+        draft.doc_type = nextType;
+        if (nextType === 'QUOTATION' && draft.doc_no.startsWith('SSB-INV')) {
+          draft.doc_no = draft.doc_no.replace('SSB-INV', 'SSB-QT');
+        } else if (nextType === 'INVOICE' && draft.doc_no.startsWith('SSB-QT')) {
+          draft.doc_no = draft.doc_no.replace('SSB-QT', 'SSB-INV');
+        }
+        if (draft.terms === DEFAULTS.defaultTerms.INVOICE || draft.terms === DEFAULTS.defaultTerms.QUOTATION) {
+          draft.terms = DEFAULTS.defaultTerms[nextType];
+        }
+        hydrateDraftIntoForm();
+        renderA4Preview();
+      });
+    });
+
+    // Copy Client -> Site Location
+    document.getElementById('copy-to-site-btn').addEventListener('click', () => {
+      draft.site_address = draft.client_address;
+      draft.site_phone = draft.client_phone;
+      document.getElementById('f-site-addr').value = draft.site_address;
+      document.getElementById('f-site-phone').value = draft.site_phone;
+      renderA4Preview();
+      showToast('Alamat & telefon disalin ke Lokasi Kerja.');
+    });
+
+    // Bind live form inputs -> draft
+    const fieldMap = [
+      ['f-doc-no', 'doc_no'],
+      ['f-doc-date', 'doc_date'],
+      ['f-client-name', 'client_name'],
+      ['f-client-phone', 'client_phone'],
+      ['f-client-addr', 'client_address'],
+      ['f-site-title', 'site_title'],
+      ['f-site-phone', 'site_phone'],
+      ['f-site-addr', 'site_address'],
+      ['f-tax', 'tax_pct'],
+      ['f-bank-name', 'bank_name'],
+      ['f-bank-no', 'bank_account_no'],
+      ['f-bank-owner', 'bank_account_name'],
+      ['f-terms', 'terms'],
+      ['f-sign-text', 'signature_text'],
+      ['f-manager-name', 'manager_name']
+    ];
+    fieldMap.forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      const handler = () => {
+        draft[key] = key === 'tax_pct' ? Number(el.value || 0) : el.value;
+        renderA4Preview();
+      };
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
+    });
+
+    document.getElementById('add-item-btn').addEventListener('click', () => {
+      draft.items.push({ desc: '', price: 0, qty: 1 });
+      renderItemsEditor();
+      renderA4Preview();
+    });
+
+    // Save Profile
     document.getElementById('profile-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const b = state.business;
-      b.companyName = document.getElementById('cfg-company').value.trim();
-      b.contactName = document.getElementById('cfg-contact').value.trim();
-      b.phoneDisplay = document.getElementById('cfg-phone').value.trim();
-      b.whatsappNumber = document.getElementById('cfg-wa').value.trim().replace(/[^0-9]/g, '');
+      b.phoneDisplay = document.getElementById('prof-phone').value.trim();
+      b.whatsappNumber = document.getElementById('prof-wa').value.trim().replace(/[^0-9]/g, '');
       b.phoneHref = `+${b.whatsappNumber}`;
-      b.email = document.getElementById('cfg-email').value.trim();
-      b.hoursDetail = document.getElementById('cfg-hours').value.trim();
-      b.bankName = document.getElementById('cfg-bank-name').value.trim();
-      b.bankAccountNo = document.getElementById('cfg-bank-no').value.trim();
-      const newPin = document.getElementById('cfg-pin').value.trim();
-      if (newPin) {
-        state.adminPin = newPin;
-        document.getElementById('cfg-pin').value = '';
+      b.email = document.getElementById('prof-email').value.trim();
+      b.bankName = document.getElementById('prof-bank-name').value.trim();
+      b.bankAccountNo = document.getElementById('prof-bank-no').value.trim();
+      b.bankAccountName = document.getElementById('prof-bank-owner').value.trim();
+      b.ratingText = document.getElementById('prof-rating').value.trim();
+      b.hoursDetail = document.getElementById('prof-hours').value.trim();
+
+      const newPass = document.getElementById('prof-new-pass').value.trim();
+      if (newPass) {
+        state.adminPassword = newPass;
+        document.getElementById('prof-new-pass').value = '';
       }
+
+      draft.bank_name = b.bankName;
+      draft.bank_account_no = b.bankAccountNo;
+      draft.bank_account_name = b.bankAccountName;
+
       saveState();
       renderBusinessInfo();
-      updatePrintPreview();
+      hydrateDraftIntoForm();
+      renderA4Preview();
       showToast('Profil & tetapan berjaya disimpan.');
     });
 
     document.getElementById('reset-defaults-btn').addEventListener('click', () => {
       localStorage.removeItem(STORAGE_KEY);
       state = loadState();
+      draft = state.documents.length ? clone(state.documents[0]) : createEmptyDraft('INVOICE');
       renderAll();
+      hydrateDraftIntoForm();
+      renderItemsEditor();
+      renderA4Preview();
+      renderDocHistory();
       populateProfileForm();
       renderAdminWorkList();
       renderAdminReviewList();
-      updatePrintPreview();
       showToast('Tetapan dikembalikan ke asal.');
     });
 
-    // Add portfolio work
+    // Add Portfolio Photo
     document.getElementById('work-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const title = document.getElementById('work-title-in').value.trim();
       const category = document.getElementById('work-cat-in').value;
       const caption = document.getElementById('work-caption-in').value.trim();
-      const fileInput = document.getElementById('work-file-in');
       const urlInput = document.getElementById('work-url-in').value.trim();
+      const fileInput = document.getElementById('work-file-in');
 
       let imageSrc = urlInput || 'images/kerja-db-board.jpg';
       if (fileInput.files && fileInput.files[0]) {
@@ -699,10 +1012,10 @@
       renderPortfolio();
       renderAdminWorkList();
       e.target.reset();
-      showToast('Kerja baharu ditambah ke galeri.');
+      showToast('Foto kerja baharu ditambah.');
     });
 
-    // Add customer review
+    // Add Review
     document.getElementById('review-form').addEventListener('submit', (e) => {
       e.preventDefault();
       state.reviews.unshift({
@@ -716,10 +1029,9 @@
       renderReviews();
       renderAdminReviewList();
       e.target.reset();
-      showToast('Ulasan baharu ditambah.');
+      showToast('Ulasan pelanggan ditambah.');
     });
 
-    // Hash routing for #admin
     window.addEventListener('hashchange', () => {
       if (window.location.hash === '#admin') openAdminView();
       else closeAdminView();
@@ -740,8 +1052,6 @@
     renderAll();
     bindEvents();
     initReveal();
-    if (window.location.hash === '#admin') {
-      openAdminView();
-    }
+    if (window.location.hash === '#admin') openAdminView();
   });
 })();

@@ -12,6 +12,7 @@ window.SS_BAROKAH_CONFIG = {
     phoneHref: '+60125753177',
     whatsappNumber: '60125753177',
     email: 'ssbarokahelectric@gmail.com',
+    ratingText: '5.0 · 84 ulasan Google',
     areaHeadline: 'KLANG VALLEY',
     areaSummary: 'Elektrik, Aircond & Renovation Klang Valley',
     hoursLabel: 'SETIAP HARI',
@@ -19,8 +20,9 @@ window.SS_BAROKAH_CONFIG = {
     defaultWaMessage: 'Hi En Sulfan, saya perlukan khidmat elektrik, aircond atau renovation. Lokasi: ',
     bankName: 'Maybank',
     bankAccountName: 'SS Barokah Electrical Enterprise',
-    bankAccountNo: 'Kemaskini di Portal Admin',
-    ssmNo: '',
+    bankAccountNo: 'Kemaskini di Profil Admin',
+    signatureText: 'Sulfan',
+    managerName: 'EN SULFAN',
     address: 'Klang Valley, Selangor & Kuala Lumpur'
   },
 
@@ -34,9 +36,10 @@ window.SS_BAROKAH_CONFIG = {
   },
 
   /**
-   * Kata laluan lalai untuk Portal Admin mod tempatan (boleh ditukar di dalam Portal Admin).
+   * Log masuk lalai Portal Admin (boleh tukar kata laluan di tab Profil & WhatsApp).
    */
-  defaultAdminPin: 'barokah2026',
+  defaultAdminEmail: 'admin@ssbarokah.com',
+  defaultAdminPassword: 'admin123',
 
   ratingStats: {
     score: '5.0★',
@@ -242,13 +245,46 @@ window.SS_BAROKAH_CONFIG = {
   ],
 
   quotePresets: [
-    { label: 'Pasang Kipas Siling (per unit)', unitPrice: 90 },
-    { label: 'Pasang Lampu Downlight / Siling (per unit)', unitPrice: 35 },
-    { label: 'Tambah Plug Point 13A (per point)', unitPrice: 120 },
-    { label: 'Troubleshoot Trip / Tukar MCB / RCCB', unitPrice: 180 },
-    { label: 'Pasang Water Heater + Ujian Earthing', unitPrice: 160 },
-    { label: 'Servis Aircond Chemical Wash (1.0–1.5HP)', unitPrice: 150 },
-    { label: 'Pasang Aircond Baru (Upah & Copper 10ft)', unitPrice: 280 },
-    { label: 'Kerja Renovation / Plaster Siling (Pakej)', unitPrice: 1500 }
+    { short: 'Kipas Siling', desc: 'Pemasangan Kipas Siling (Baru / Tukar)', price: 85 },
+    { short: 'Lampu LED', desc: 'Pemasangan Lampu Siling / Downlight LED', price: 35 },
+    { short: 'Plug Point', desc: 'Tambah Plug Point 13A + Wiring Baru', price: 140 },
+    { short: 'DB Box / MCB', desc: 'Pemeriksaan & Tukar MCB / ELCB DB Box', price: 150 },
+    { short: 'Water Heater', desc: 'Pemasangan Water Heater + Ujian Earthing', price: 180 },
+    { short: 'Troubleshooting', desc: 'Cari Punca Litar Pintas & Baiki Wiring', price: 120 },
+    { short: 'Servis Aircond', desc: 'Servis Aircond Chemical Wash (1.0–1.5HP)', price: 150 },
+    { short: 'Pasang Aircond', desc: 'Pemasangan Unit Aircond Baru (Upah & Copper)', price: 280 },
+    { short: 'Renovation', desc: 'Kerja Construction & Renovation / Plaster Siling', price: 1500 }
+  ],
+
+  defaultTerms: {
+    INVOICE: 'Bayaran penuh perlu dijelaskan dalam tempoh 7 hari selepas kerja siap. Waranti workmanship 30 hari untuk kerja pemasangan & pembaikan.',
+    QUOTATION: 'Sebut harga ini sah selama 14 hari dari tarikh dikeluarkan. Deposit 50% diperlukan sebelum kerja dimulakan dan baki 50% selepas kerja selesai.'
+  },
+
+  seedDocuments: [
+    {
+      id: 'doc-seed-1',
+      doc_type: 'INVOICE',
+      doc_no: 'SSB-INV-2026-001',
+      doc_date: '2026-12-09',
+      client_name: 'EN AHMAD FAIZAL',
+      client_phone: '019-345 6789',
+      client_address: 'No 14, Jalan Anggerik Vanilla 31/93\nKota Kemuning, 40460 Shah Alam\nSelangor',
+      site_title: 'RUMAH TERES 2 TINGKAT',
+      site_phone: '019-345 6789',
+      site_address: 'No 14, Jalan Anggerik Vanilla 31/93\nKota Kemuning, 40460 Shah Alam\nSelangor',
+      items: [
+        { desc: 'Pemeriksaan & Tukar MCB / ELCB DB Box', price: 150, qty: 1 },
+        { desc: 'Pemasangan Kipas Siling (Baru / Tukar)', price: 85, qty: 2 },
+        { desc: 'Tambah Plug Point 13A + Wiring Baru', price: 140, qty: 2 }
+      ],
+      tax_pct: 0,
+      bank_name: 'Maybank',
+      bank_account_no: 'Kemaskini di Profil Admin',
+      bank_account_name: 'SS Barokah Electrical Enterprise',
+      terms: 'Bayaran penuh perlu dijelaskan dalam tempoh 7 hari selepas kerja siap. Waranti workmanship 30 hari untuk kerja pemasangan & pembaikan.',
+      signature_text: 'Sulfan',
+      manager_name: 'EN SULFAN'
+    }
   ]
 };
