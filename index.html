@@ -338,9 +338,9 @@
       <!-- Animated Collapsible Left Sidebar -->
       <aside class="admin-sidebar no-print" aria-label="Menu Portal Admin">
         <div>
-          <!-- Brand Header: Hide/Open Toggle Sorok Belakang Logo -->
+          <!-- Brand Header: Open = Right Aligned Toggle | Collapsed = Hidden Behind Logo -->
           <div class="sidebar-brand">
-            <button type="button" class="sb-logo-toggle" id="btn-toggle-sb" title="Kecilkan Sidebar" aria-label="Kecilkan atau besarkan sidebar">
+            <button type="button" class="sb-logo-toggle" id="btn-toggle-sb-logo" title="Besarkan Sidebar" aria-label="Besarkan sidebar">
               <span class="sb-logo-face" data-logo-target="sidebar"></span>
               <span class="sb-toggle-face" aria-hidden="true"><svg><use href="#i-panel"/></svg></span>
             </button>
@@ -348,6 +348,9 @@
               <span class="brand-top" style="font-size:21px;" id="sb-brand-top">SS BAROKAH</span>
               <span class="brand-sub" style="font-size:11px;letter-spacing:0.18em;color:var(--amber);">PORTAL ADMIN</span>
             </div>
+            <button type="button" class="sb-right-toggle" id="btn-toggle-sb" title="Kecilkan Sidebar" aria-label="Kecilkan sidebar">
+              <svg aria-hidden="true"><use href="#i-panel"/></svg>
+            </button>
           </div>
 
           <nav class="sidebar-nav" role="tablist">

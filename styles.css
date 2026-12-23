@@ -547,11 +547,11 @@ a:focus {
 }
 .admin-workspace.sb-collapsed .sidebar-brand { justify-content: center; padding: 16px 8px; gap: 0; }
 
-/* Hide / Open Toggle Hidden Behind Company Logo */
+/* Sidebar Brand Toggle: Open = Right Aligned | Collapsed = Hidden Behind Logo */
 .sb-logo-toggle {
   position: relative;
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   border: 1.5px solid transparent;
   padding: 0;
@@ -559,10 +559,10 @@ a:focus {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  transition: border-color 0.2s ease;
+  cursor: default;
+  pointer-events: none;
+  transition: border-color 0.2s ease, transform 0.16s ease;
 }
-.sb-logo-toggle:hover,
-.sb-logo-toggle:focus-visible { border-color: var(--amber); outline: none; }
 
 .sb-logo-face {
   position: absolute;
@@ -584,33 +584,73 @@ a:focus {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.16);
   color: #ffffff;
   display: grid;
   place-items: center;
   opacity: 0;
   transform: scale(0.72);
+  pointer-events: none;
   transition: opacity 0.22s ease, transform 0.24s var(--ease-sb);
 }
-.sb-toggle-face svg { width: 19px; height: 19px; transition: transform 0.28s var(--ease-sb); }
-.admin-workspace.sb-collapsed .sb-toggle-face svg { transform: scaleX(-1); }
+.sb-toggle-face svg { width: 19px; height: 19px; transform: scaleX(-1); }
 
-.sb-logo-toggle:hover .sb-logo-face,
-.sb-logo-toggle:focus-visible .sb-logo-face { opacity: 0; transform: scale(0.75); }
-.sb-logo-toggle:hover .sb-toggle-face,
-.sb-logo-toggle:focus-visible .sb-toggle-face { opacity: 1; transform: scale(1); }
+/* Only reveal behind logo when sidebar is collapsed */
+.admin-workspace.sb-collapsed .sb-logo-toggle {
+  cursor: pointer;
+  pointer-events: auto;
+}
+.admin-workspace.sb-collapsed .sb-logo-toggle:hover,
+.admin-workspace.sb-collapsed .sb-logo-toggle:focus-visible { border-color: var(--amber); outline: none; }
+.admin-workspace.sb-collapsed .sb-logo-toggle:hover .sb-logo-face,
+.admin-workspace.sb-collapsed .sb-logo-toggle:focus-visible .sb-logo-face { opacity: 0; transform: scale(0.75); }
+.admin-workspace.sb-collapsed .sb-logo-toggle:hover .sb-toggle-face,
+.admin-workspace.sb-collapsed .sb-logo-toggle:focus-visible .sb-toggle-face { opacity: 1; transform: scale(1); }
+
+/* Right-aligned collapse button (visible & aligned when sidebar is open) */
+.sb-right-toggle {
+  margin-left: auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.86);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  padding: 0;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease, width 0.24s var(--ease-sb), transform 0.16s ease;
+}
+.sb-right-toggle svg { width: 18px; height: 18px; }
+.sb-right-toggle:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(229, 152, 25, 0.72);
+  color: #ffffff;
+}
+.sb-right-toggle:active { transform: scale(0.92); }
+.admin-workspace.sb-collapsed .sb-right-toggle {
+  width: 0;
+  opacity: 0;
+  border-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
 
 .sb-brand-txt {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   line-height: 1.05;
   white-space: nowrap;
   overflow: hidden;
-  max-width: 170px;
+  max-width: 150px;
   opacity: 1;
   transition: opacity 0.2s ease, max-width 0.26s var(--ease-sb);
 }
-.admin-workspace.sb-collapsed .sb-brand-txt { max-width: 0; opacity: 0; pointer-events: none; }
+.admin-workspace.sb-collapsed .sb-brand-txt { flex: 0 0 0; max-width: 0; opacity: 0; pointer-events: none; }
 
 .sidebar-nav { padding: 16px 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 
@@ -1227,7 +1267,15 @@ a:focus {
     overflow: visible;
   }
   .admin-workspace:not(.sb-expanded-mid) .sidebar-brand { justify-content: center; padding: 14px 8px; gap: 0; }
-  .admin-workspace:not(.sb-expanded-mid) .sb-brand-txt { max-width: 0; opacity: 0; pointer-events: none; }
+  .admin-workspace:not(.sb-expanded-mid) .sb-brand-txt { flex: 0 0 0; max-width: 0; opacity: 0; pointer-events: none; }
+  .admin-workspace:not(.sb-expanded-mid) .sb-right-toggle { width: 0; opacity: 0; border-width: 0; margin-left: 0; overflow: hidden; pointer-events: none; }
+  .admin-workspace:not(.sb-expanded-mid) .sb-logo-toggle { cursor: pointer; pointer-events: auto; }
+  .admin-workspace:not(.sb-expanded-mid) .sb-logo-toggle:hover,
+  .admin-workspace:not(.sb-expanded-mid) .sb-logo-toggle:focus-visible { border-color: var(--amber); outline: none; }
+  .admin-workspace:not(.sb-expanded-mid) .sb-logo-toggle:hover .sb-logo-face,
+  .admin-workspace:not(.sb-expanded-mid) .sb-logo-toggle:focus-visible .sb-logo-face { opacity: 0; transform: scale(0.75); }
+  .admin-workspace:not(.sb-expanded-mid) .sb-logo-toggle:hover .sb-toggle-face,
+  .admin-workspace:not(.sb-expanded-mid) .sb-logo-toggle:focus-visible .sb-toggle-face { opacity: 1; transform: scale(1); }
   .admin-workspace:not(.sb-expanded-mid) .snav-btn { padding: 0; justify-content: center; gap: 0; position: relative; overflow: visible; }
   .admin-workspace:not(.sb-expanded-mid) .snav-lbl { max-width: 0; opacity: 0; }
   .admin-workspace:not(.sb-expanded-mid) .admin-active-card { max-height: 0; opacity: 0; padding: 0; border-width: 0; }
@@ -1240,6 +1288,9 @@ a:focus {
     max-width: var(--sb-w);
     flex: 0 0 var(--sb-w);
   }
+  .admin-workspace.sb-expanded-mid .sb-right-toggle { width: 34px; opacity: 1; border-width: 1px; margin-left: auto; pointer-events: auto; }
+  .admin-workspace.sb-expanded-mid .sb-logo-toggle { cursor: default; pointer-events: none; }
+  .admin-workspace.sb-expanded-mid .sb-brand-txt { flex: 1; max-width: 150px; opacity: 1; pointer-events: auto; }
 
   .admin-desk-header { padding: 12px 20px; }
   .admin-desk-title { font-size: 23px; }

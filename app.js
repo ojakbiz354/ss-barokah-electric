@@ -505,7 +505,6 @@
       document.getElementById('sidebar-admin-email').textContent = session.email;
       const collapsed = localStorage.getItem(SB_COLLAPSE_KEY) === '1';
       workspace.classList.toggle('sb-collapsed', collapsed);
-      document.getElementById('btn-toggle-sb').title = collapsed ? 'Besarkan Sidebar' : 'Kecilkan Sidebar';
       setAdminTab(activeAdminTab);
       hydrateDraftIntoForm();
       renderPresetChips();
@@ -1053,18 +1052,18 @@
     document.getElementById('open-admin-btn').addEventListener('click', openAdminView);
     document.getElementById('login-back-btn').addEventListener('click', closeAdminView);
 
-    // Collapsible Sidebar Toggle (Hidden Behind Logo — works on both Full PC & Minimized PC 768-1023px)
-    document.getElementById('btn-toggle-sb').addEventListener('click', () => {
+    // Sidebar Toggle: Right button collapses when open | Logo button expands when collapsed
+    const setSidebarOpenState = (open) => {
       const ws = document.getElementById('admin-workspace');
       if (window.innerWidth >= 768 && window.innerWidth <= 1023) {
-        const expanded = ws.classList.toggle('sb-expanded-mid');
-        document.getElementById('btn-toggle-sb').title = expanded ? 'Kecilkan Sidebar' : 'Besarkan Sidebar';
+        ws.classList.toggle('sb-expanded-mid', open);
       } else {
-        const collapsed = ws.classList.toggle('sb-collapsed');
-        localStorage.setItem(SB_COLLAPSE_KEY, collapsed ? '1' : '0');
-        document.getElementById('btn-toggle-sb').title = collapsed ? 'Besarkan Sidebar' : 'Kecilkan Sidebar';
+        ws.classList.toggle('sb-collapsed', !open);
+        localStorage.setItem(SB_COLLAPSE_KEY, open ? '0' : '1');
       }
-    });
+    };
+    document.getElementById('btn-toggle-sb').addEventListener('click', () => setSidebarOpenState(false));
+    document.getElementById('btn-toggle-sb-logo').addEventListener('click', () => setSidebarOpenState(true));
 
     // Compact Editor / Pratinjau A4 Switcher (Half-Screen PC <= 960px & Mobile)
     document.querySelectorAll('[data-compact-target]').forEach((btn) => {
