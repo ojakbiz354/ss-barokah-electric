@@ -756,66 +756,76 @@ a:focus {
   transition: opacity 0.07s ease, visibility 0s linear 0.07s;
 }
 
-/* Sidebar Footer: Admin Aktif + Compact Tetapan + Compact Keluar */
-.sidebar-footer { padding: 14px 10px 16px; border-top: 1px solid rgba(255, 255, 255, 0.09); display: flex; flex-direction: column; gap: 8px; }
+/* Sidebar Footer: Admin Aktif + Zero-Flicker Stacked Tetapan & Keluar */
+.sidebar-footer {
+  padding: 12px 10px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
 .admin-active-card {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 11px;
-  padding: 9px 11px;
+  padding: 9px 12px;
+  margin-bottom: 10px;
   max-height: 60px;
   opacity: 1;
+  visibility: visible;
   overflow: hidden;
-  transition: max-height 0.22s var(--ease-sb), opacity 0.14s ease 0.06s, padding 0.22s var(--ease-sb), border-width 0.2s ease;
+  transition: max-height 0.24s var(--ease-sb), margin-bottom 0.24s var(--ease-sb), padding 0.24s var(--ease-sb), border-width 0.2s ease, opacity 0.16s ease 0.08s, visibility 0s linear 0s;
 }
 .admin-workspace.sb-collapsed .admin-active-card {
   max-height: 0;
-  opacity: 0;
-  padding: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
   border-width: 0;
-  transition: max-height 0.2s var(--ease-sb), opacity 0.06s ease, padding 0.2s var(--ease-sb), border-width 0.16s ease;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: max-height 0.22s var(--ease-sb), margin-bottom 0.22s var(--ease-sb), padding 0.22s var(--ease-sb), border-width 0.14s ease, opacity 0.05s ease, visibility 0s linear 0.05s;
 }
-.admin-active-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); white-space: nowrap; }
-.admin-active-email { font-size: 12.5px; font-weight: 700; color: #ffffff; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-active-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); white-space: nowrap; min-width: 196px; }
+.admin-active-email { font-size: 12.5px; font-weight: 700; color: #ffffff; margin-top: 1px; white-space: nowrap; min-width: 196px; overflow: hidden; text-overflow: ellipsis; }
 
-.sb-foot-actions { display: flex; gap: 7px; align-items: center; }
-.admin-workspace.sb-collapsed .sb-foot-actions { flex-direction: column; gap: 6px; }
+.sb-foot-actions { display: flex; flex-direction: column; gap: 6px; }
 
+/* Fixed 16px left padding + 20px icon aligns dead-center with menu icons above (Δx = 0px) */
 .sb-mini-btn {
-  flex: 1;
-  height: 38px;
-  padding: 0 11px;
-  border-radius: 10px;
+  width: 100%;
+  height: 40px;
+  padding: 0 15px;
+  border-radius: 11px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.08);
   color: rgba(255, 255, 255, 0.92);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 7px;
+  justify-content: flex-start;
+  gap: 12px;
   white-space: nowrap;
-  overflow: hidden;
   transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
-.sb-mini-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+.sb-mini-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
 .sb-mini-btn:hover { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
 .sb-mini-btn.active { background: var(--amber); border-color: var(--amber); color: #0c2340; }
-.sb-mini-btn.logout { flex: 0 0 auto; background: rgba(185, 48, 66, 0.36); border-color: rgba(235, 98, 114, 0.3); color: #ffd6dc; }
+.sb-mini-btn.logout { background: rgba(185, 48, 66, 0.36); border-color: rgba(235, 98, 114, 0.3); color: #ffd6dc; }
 .sb-mini-btn.logout:hover { background: rgba(210, 52, 72, 0.65); color: #ffffff; }
 .sb-mini-lbl {
-  display: inline-block;
-  max-width: 80px;
+  white-space: nowrap;
   opacity: 1;
-  overflow: hidden;
-  transition: opacity 0.14s ease 0.08s, max-width 0.18s var(--ease-sb);
+  visibility: visible;
+  transition: opacity 0.16s ease 0.08s, visibility 0s linear 0s;
 }
-.admin-workspace.sb-collapsed .sb-mini-btn { width: 44px; flex: 0 0 44px; padding: 0; gap: 0; }
 .admin-workspace.sb-collapsed .sb-mini-lbl {
-  max-width: 0;
   opacity: 0;
-  transition: opacity 0.06s ease, max-width 0.06s ease;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.05s ease, visibility 0s linear 0.05s;
 }
 
 .admin-mobile-header, .admin-mobile-bnav { display: none; }
@@ -1718,10 +1728,9 @@ a:focus {
   .admin-workspace:not(.sb-expanded-mid) .sb-logo-toggle:focus-visible .sb-toggle-face { opacity: 1; transform: scale(1); }
   .admin-workspace:not(.sb-expanded-mid) .snav-btn { position: relative; overflow: visible; }
   .admin-workspace:not(.sb-expanded-mid) .snav-lbl { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.07s ease, visibility 0s linear 0.07s; }
-  .admin-workspace:not(.sb-expanded-mid) .admin-active-card { max-height: 0; opacity: 0; padding: 0; border-width: 0; transition: max-height 0.2s var(--ease-sb), opacity 0.06s ease, padding 0.2s var(--ease-sb), border-width 0.16s ease; }
-  .admin-workspace:not(.sb-expanded-mid) .sb-foot-actions { flex-direction: column; gap: 6px; }
-  .admin-workspace:not(.sb-expanded-mid) .sb-mini-btn { width: 44px; flex: 0 0 44px; padding: 0; gap: 0; position: relative; overflow: visible; }
-  .admin-workspace:not(.sb-expanded-mid) .sb-mini-lbl { max-width: 0; opacity: 0; transition: opacity 0.06s ease, max-width 0.06s ease; }
+  .admin-workspace:not(.sb-expanded-mid) .admin-active-card { max-height: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; border-width: 0; opacity: 0; visibility: hidden; pointer-events: none; transition: max-height 0.22s var(--ease-sb), margin-bottom 0.22s var(--ease-sb), padding 0.22s var(--ease-sb), border-width 0.14s ease, opacity 0.05s ease, visibility 0s linear 0.05s; }
+  .admin-workspace:not(.sb-expanded-mid) .sb-mini-btn { position: relative; overflow: visible; }
+  .admin-workspace:not(.sb-expanded-mid) .sb-mini-lbl { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.05s ease, visibility 0s linear 0.05s; }
   .admin-workspace.sb-expanded-mid .admin-sidebar {
     width: var(--sb-w);
     min-width: var(--sb-w);
