@@ -5,10 +5,15 @@
   const SESSION_KEY = 'ss_barokah_admin_session_v3';
   const REMEMBER_KEY = 'ss_barokah_remember_pref_v1';
   const SB_COLLAPSE_KEY = 'ss_barokah_sb_collapsed_v1';
+  const VIEW_TRACK_KEY = 'ss_barokah_view_logged_v1';
   const DEFAULTS = window.SS_BAROKAH_CONFIG;
-  const TAB_ORDER = ['dokumen', 'profil', 'kerja', 'ulasan', 'tetapan'];
+  const TAB_ORDER = ['dashboard', 'dokumen', 'profil', 'kerja', 'ulasan', 'tetapan'];
 
   const TAB_META = {
+    dashboard: {
+      title: 'DASHBOARD',
+      desc: 'Pantau pelawat web, pertanyaan pelanggan, serta ringkasan Invois & Quotation mengikut bulan.'
+    },
     dokumen: {
       title: 'INVOIS & QUOTATION',
       desc: 'Bina, simpan, cetak PDF & hantar Invois atau Sebut Harga ke WhatsApp pelanggan.'
@@ -35,8 +40,21 @@
     'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
     'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'
   ];
+  const MONTHS_MS = [
+    'Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun',
+    'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'
+  ];
+  const MONTHS_SHORT_MS = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
 
   const clone = (obj) => JSON.parse(JSON.stringify(obj));
+
+  function todayISO() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function currentMonthKey() {
+    return todayISO().slice(0, 7);
+  }
 
   function loadState() {
     const base = {
@@ -44,6 +62,7 @@
       portfolio: clone(DEFAULTS.portfolio),
       reviews: clone(DEFAULTS.reviews),
       documents: clone(DEFAULTS.seedDocuments),
+      analytics: { views: [], reaches: [] },
       adminEmail: DEFAULTS.defaultAdminEmail,
       adminPassword: DEFAULTS.defaultAdminPassword
     };
@@ -51,11 +70,16 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return base;
       const saved = JSON.parse(raw);
+      const savedAnalytics = saved.analytics && typeof saved.analytics === 'object' ? saved.analytics : {};
       return {
         business: { ...base.business, ...(saved.business || {}) },
         portfolio: Array.isArray(saved.portfolio) && saved.portfolio.length ? saved.portfolio : base.portfolio,
         reviews: Array.isArray(saved.reviews) && saved.reviews.length ? saved.reviews : base.reviews,
         documents: Array.isArray(saved.documents) ? saved.documents : base.documents,
+        analytics: {
+          views: Array.isArray(savedAnalytics.views) ? savedAnalytics.views : [],
+          reaches: Array.isArray(savedAnalytics.reaches) ? savedAnalytics.reaches : []
+        },
         adminEmail: saved.adminEmail || base.adminEmail,
         adminPassword: saved.adminPassword || base.adminPassword
       };
@@ -66,8 +90,10 @@
 
   let state = loadState();
   let selectedSwitchIds = new Set();
-  let activeAdminTab = 'dokumen';
+  let activeAdminTab = 'dashboard';
   let docSubView = 'editor';
+  let selectedMonth = currentMonthKey();
+  let histTypeFilter = 'ALL';
   let draft = state.documents.length ? clone(state.documents[0]) : createEmptyDraft('INVOICE');
   let editWorkId = null;
   let editRevId = null;
@@ -77,7 +103,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
-      showToast('Amaran: Ruang simpanan pelayar penuh. Cuba guna gambar bersaiz lebih kecil.');
+      showToast('Amaran: Ruang simpanan pelayar penuh. Cuba guna gambar bersaiz lebih kecil.', 'warn');
     }
   }
 
@@ -99,12 +125,19 @@
   let currentStep = 0;
   let lastTotalText = '';
 
-  function showToast(msg) {
+  function showToast(msg, variant = 'ok') {
     const el = document.getElementById('toast');
     const msgEl = document.getElementById('toast-msg');
     const fill = document.getElementById('toast-bar-fill');
+    const iconWrap = el ? el.querySelector('.toast-check') : null;
     if (!el || !msgEl) return;
     msgEl.textContent = msg;
+    el.classList.toggle('warn', variant === 'warn');
+    if (iconWrap) {
+      iconWrap.innerHTML = variant === 'warn'
+        ? '<svg><use href="#i-alert"/></svg>'
+        : '<svg><use href="#i-check"/></svg>';
+    }
     el.classList.remove('show');
     if (fill) {
       fill.classList.remove('running');
@@ -118,7 +151,7 @@
     showToast._t = setTimeout(() => {
       el.classList.remove('show');
       if (fill) fill.classList.remove('running');
-    }, 2850);
+    }, variant === 'warn' ? 3800 : 2850);
   }
 
   function setEditorStep(idx) {
@@ -158,19 +191,253 @@
     }
   }
 
-  function todayISO() {
-    return new Date().toISOString().slice(0, 10);
+  /* ======================================================================
+     MONTH FILTER & ANALYTICS TRACKING
+     ====================================================================== */
+  function formatMonthLabel(ym, shortForm = false) {
+    if (!ym || ym === 'all') return 'Semua Bulan';
+    const [y, m] = String(ym).split('-').map(Number);
+    if (!y || !m) return ym;
+    return shortForm ? `${MONTHS_SHORT_MS[m - 1]} ${String(y).slice(2)}` : `${MONTHS_MS[m - 1]} ${y}`;
+  }
+
+  function getRecentMonths(count = 6) {
+    const now = new Date();
+    const out = [];
+    for (let i = count - 1; i >= 0; i -= 1) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+    }
+    return out;
+  }
+
+  function getAvailableMonths() {
+    const set = new Set(getRecentMonths(6));
+    set.add(currentMonthKey());
+    state.documents.forEach((d) => { if (d.doc_date && d.doc_date.length >= 7) set.add(d.doc_date.slice(0, 7)); });
+    (state.analytics.views || []).forEach((v) => { if (v.month) set.add(v.month); });
+    (state.analytics.reaches || []).forEach((r) => { if (r.month) set.add(r.month); });
+    state.portfolio.forEach((p) => { if (p.month) set.add(p.month); });
+    state.reviews.forEach((r) => { if (r.month) set.add(r.month); });
+    return Array.from(set).sort().reverse();
+  }
+
+  function matchesMonth(ym) {
+    if (selectedMonth === 'all') return true;
+    return (ym || currentMonthKey()) === selectedMonth;
+  }
+
+  function syncMonthSelectors() {
+    const months = getAvailableMonths();
+    const optsHtml = `<option value="all">Semua Bulan</option>` + months.map((m) => (
+      `<option value="${esc(m)}">${esc(formatMonthLabel(m))}</option>`
+    )).join('');
+
+    document.querySelectorAll('[data-month-sync]').forEach((sel) => {
+      sel.innerHTML = optsHtml;
+      sel.value = selectedMonth;
+    });
+
+    const cur = currentMonthKey();
+    document.querySelectorAll('[data-month-quick]').forEach((btn) => {
+      const q = btn.dataset.monthQuick;
+      btn.classList.toggle('active', (q === 'all' && selectedMonth === 'all') || (q === 'current' && selectedMonth === cur));
+    });
+  }
+
+  function setSelectedMonth(monthKey) {
+    selectedMonth = monthKey || 'all';
+    syncMonthSelectors();
+    renderDashboard();
+    renderDocHistory();
+    renderAdminWorkList();
+    renderAdminReviewList();
+  }
+
+  function shiftSelectedMonth(delta) {
+    const months = getAvailableMonths().slice().reverse(); // oldest -> newest
+    if (!months.length) return;
+    if (selectedMonth === 'all') {
+      setSelectedMonth(currentMonthKey());
+      return;
+    }
+    const idx = months.indexOf(selectedMonth);
+    const nextIdx = Math.max(0, Math.min(months.length - 1, (idx === -1 ? months.length - 1 : idx) + delta));
+    setSelectedMonth(months[nextIdx]);
+  }
+
+  function recordPageView() {
+    if (window.location.hash === '#admin') return;
+    if (sessionStorage.getItem(VIEW_TRACK_KEY)) return;
+    sessionStorage.setItem(VIEW_TRACK_KEY, '1');
+    state.analytics.views.push({ month: currentMonthKey(), ts: Date.now() });
+    saveState();
+  }
+
+  function recordCustomerReach(channel, source) {
+    state.analytics.reaches.push({
+      month: currentMonthKey(),
+      ts: Date.now(),
+      channel: channel || 'whatsapp',
+      source: source || 'Landing Page'
+    });
+    saveState();
+  }
+
+  /* ======================================================================
+     SEQUENTIAL INVOICE & QUOTATION NUMBER GUARD
+     ====================================================================== */
+  function parseDocSeq(docNo) {
+    const m = String(docNo || '').trim().toUpperCase().match(/^([A-Z0-9-]+-)(\d+)$/);
+    if (!m) return null;
+    return { prefix: m[1], num: parseInt(m[2], 10), pad: Math.max(3, m[2].length) };
+  }
+
+  function formatSeqNo(prefix, num, pad = 3) {
+    return `${prefix}${String(num).padStart(pad, '0')}`;
+  }
+
+  function getDocPrefix(type, docDate) {
+    const year = (docDate && /^\d{4}/.test(docDate)) ? docDate.slice(0, 4) : String(new Date().getFullYear());
+    return type === 'QUOTATION' ? `SSB-QT-${year}-` : `SSB-INV-${year}-`;
+  }
+
+  function analyzeSequence(type, candidateDocNo = '', excludeId = null, docDate = '') {
+    const prefix = getDocPrefix(type, docDate);
+    const sameTypeDocs = state.documents.filter((d) => d.doc_type === type && d.id !== excludeId);
+    const seqMap = new Map();
+    sameTypeDocs.forEach((d) => {
+      const parsed = parseDocSeq(d.doc_no);
+      if (parsed && parsed.prefix === prefix && parsed.num > 0) {
+        seqMap.set(parsed.num, d.doc_no);
+      }
+    });
+    const nums = Array.from(seqMap.keys()).sort((a, b) => a - b);
+    const lastNum = nums.length ? nums[nums.length - 1] : 0;
+    const lastDocNo = lastNum > 0 ? formatSeqNo(prefix, lastNum) : 'Tiada lagi';
+    const nextNum = lastNum + 1;
+    const nextDocNo = formatSeqNo(prefix, nextNum);
+
+    const savedGaps = [];
+    for (let k = 1; k < lastNum; k += 1) {
+      if (!seqMap.has(k)) savedGaps.push(formatSeqNo(prefix, k));
+    }
+
+    const candClean = String(candidateDocNo || '').trim().toUpperCase();
+    const isDuplicate = Boolean(candClean) && sameTypeDocs.some((d) => String(d.doc_no || '').trim().toUpperCase() === candClean);
+    const parsedCand = parseDocSeq(candClean);
+    const draftSkipped = [];
+    if (parsedCand && parsedCand.prefix === prefix && parsedCand.num > nextNum) {
+      for (let k = nextNum; k < parsedCand.num; k += 1) {
+        draftSkipped.push(formatSeqNo(prefix, k, parsedCand.pad));
+      }
+    }
+
+    return {
+      type,
+      prefix,
+      lastNum,
+      lastDocNo,
+      nextNum,
+      nextDocNo,
+      savedGaps,
+      draftSkipped,
+      isDuplicate
+    };
   }
 
   function nextDocNumber(type) {
-    const year = new Date().getFullYear();
-    const prefix = type === 'QUOTATION' ? `SSB-QT-${year}-` : `SSB-INV-${year}-`;
-    const matching = state.documents.filter((d) => String(d.doc_no || '').startsWith(prefix));
-    const maxNum = matching.reduce((acc, d) => {
-      const n = parseInt(String(d.doc_no).split('-').pop(), 10);
-      return Number.isFinite(n) ? Math.max(acc, n) : acc;
-    }, 0);
-    return `${prefix}${String(maxNum + 1).padStart(3, '0')}`;
+    return analyzeSequence(type).nextDocNo;
+  }
+
+  function updateSequenceUI(notifyToast = false) {
+    const hintEl = document.getElementById('doc-seq-hint');
+    const alertEl = document.getElementById('doc-seq-alert');
+    if (!hintEl || !alertEl) return;
+
+    const seq = analyzeSequence(draft.doc_type, draft.doc_no, draft.id, draft.doc_date);
+    const labelType = draft.doc_type === 'QUOTATION' ? 'Quotation' : 'Invois';
+    hintEl.textContent = `No. ${labelType} terakhir: ${seq.lastDocNo} · Seterusnya: ${seq.nextDocNo}`;
+
+    const issues = [];
+    let toastMsg = '';
+
+    if (seq.isDuplicate) {
+      issues.push(`No. ${labelType} "${draft.doc_no}" sudah digunakan dalam rekod lain.`);
+      toastMsg = `Amaran: No. ${labelType} ${draft.doc_no} bertindih dengan rekod sedia ada!`;
+    }
+    if (seq.draftSkipped.length) {
+      const previewList = seq.draftSkipped.slice(0, 4).join(', ') + (seq.draftSkipped.length > 4 ? ` (+${seq.draftSkipped.length - 4} lagi)` : '');
+      issues.push(`No. ${labelType} tidak berurutan — terskip: ${previewList}. Nombor seterusnya sepatutnya ${seq.nextDocNo}.`);
+      toastMsg = `Amaran: No. ${labelType} terskip (${previewList})! Klik Reset No. ke Terakhir.`;
+    } else if (seq.savedGaps.length) {
+      const gapList = seq.savedGaps.slice(0, 4).join(', ') + (seq.savedGaps.length > 4 ? ` (+${seq.savedGaps.length - 4} lagi)` : '');
+      issues.push(`Dikesan nombor ${labelType} terskip dalam rekod tersimpan: ${gapList}.`);
+    }
+
+    if (!issues.length) {
+      alertEl.style.display = 'none';
+      alertEl.innerHTML = '';
+      return seq;
+    }
+
+    alertEl.style.display = 'flex';
+    alertEl.innerHTML = `
+      <div class="seq-alert-head">
+        <svg aria-hidden="true"><use href="#i-alert"/></svg>
+        <div>${esc(issues.join(' '))}</div>
+      </div>
+      <div class="seq-alert-actions">
+        <button type="button" class="seq-fix-btn" data-seq-apply="${esc(seq.nextDocNo)}">
+          <svg class="ico-sm" aria-hidden="true"><use href="#i-rotate"/></svg>
+          <span>Reset ke ${esc(seq.nextDocNo)}</span>
+        </button>
+        ${seq.savedGaps.length ? `<button type="button" class="seq-fix-btn alt" data-seq-apply="${esc(seq.savedGaps[0])}">Guna No. Terskip (${esc(seq.savedGaps[0])})</button>` : ''}
+      </div>
+    `;
+
+    alertEl.querySelectorAll('[data-seq-apply]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        draft.doc_no = btn.dataset.seqApply;
+        document.getElementById('f-doc-no').value = draft.doc_no;
+        renderA4Preview();
+        updateSequenceUI(false);
+        showToast(`No. ${labelType} ditetapkan kepada ${draft.doc_no}.`);
+      });
+    });
+
+    if (notifyToast && toastMsg) showToast(toastMsg, 'warn');
+    return seq;
+  }
+
+  function resetDraftSeqToLast() {
+    const seq = analyzeSequence(draft.doc_type, '', draft.id, draft.doc_date);
+    const labelType = draft.doc_type === 'QUOTATION' ? 'Quotation' : 'Invois';
+    draft.doc_no = seq.nextDocNo;
+    document.getElementById('f-doc-no').value = draft.doc_no;
+    renderA4Preview();
+    updateSequenceUI(false);
+    showToast(`No. ${labelType} direset ke urutan terakhir (${seq.nextDocNo}).`);
+  }
+
+  function renumberDocsSequentially(type) {
+    const prefix = getDocPrefix(type);
+    const targetDocs = state.documents
+      .filter((d) => d.doc_type === type && String(d.doc_no || '').toUpperCase().startsWith(prefix))
+      .sort((a, b) => String(a.doc_date || '').localeCompare(String(b.doc_date || '')) || String(a.doc_no || '').localeCompare(String(b.doc_no || '')));
+    targetDocs.forEach((doc, i) => {
+      doc.doc_no = formatSeqNo(prefix, i + 1);
+      if (draft.id && draft.id === doc.id) {
+        draft.doc_no = doc.doc_no;
+        document.getElementById('f-doc-no').value = draft.doc_no;
+      }
+    });
+    saveState();
+    renderDocHistory();
+    renderDashboard();
+    renderA4Preview();
+    updateSequenceUI(false);
+    showToast(`Urutan ${type === 'QUOTATION' ? 'Quotation' : 'Invois'} disusun semula tanpa no. terskip.`);
   }
 
   function createEmptyDraft(type = 'INVOICE') {
@@ -505,11 +772,13 @@
       document.getElementById('sidebar-admin-email').textContent = session.email;
       const collapsed = localStorage.getItem(SB_COLLAPSE_KEY) === '1';
       workspace.classList.toggle('sb-collapsed', collapsed);
+      syncMonthSelectors();
       setAdminTab(activeAdminTab);
       hydrateDraftIntoForm();
       renderPresetChips();
       renderItemsEditor();
       renderA4Preview();
+      renderDashboard();
       renderDocHistory();
       populateProfileForm();
       populateSettingsForm();
@@ -528,14 +797,18 @@
   function setAdminTab(tabId) {
     const prevIdx = Math.max(0, TAB_ORDER.indexOf(activeAdminTab));
     const nextIdx = Math.max(0, TAB_ORDER.indexOf(tabId));
-    const dirClass = nextIdx < prevIdx ? 'slide-left' : 'slide-right';
+    const isMobile = window.innerWidth <= 767;
+    const dirClass = isMobile
+      ? (nextIdx < prevIdx ? 'slide-left' : 'slide-right')
+      : (nextIdx < prevIdx ? 'slide-down' : 'slide-up');
+
     activeAdminTab = tabId;
-    const meta = TAB_META[tabId] || TAB_META.dokumen;
+    const meta = TAB_META[tabId] || TAB_META.dashboard;
     document.getElementById('admin-page-title').textContent = meta.title;
     document.getElementById('admin-page-desc').textContent = meta.desc;
 
     const mobNav = document.getElementById('admin-mobile-bnav');
-    if (mobNav) mobNav.dataset.activeIdx = String(nextIdx);
+    if (mobNav) mobNav.dataset.activeIdx = nextIdx <= 4 ? String(nextIdx) : '-1';
 
     document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
       const active = btn.dataset.adminTab === tabId;
@@ -545,13 +818,158 @@
 
     document.querySelectorAll('.admin-panel').forEach((panel) => {
       const isTarget = panel.id === `panel-${tabId}`;
-      panel.classList.remove('slide-left', 'slide-right');
+      panel.classList.remove('slide-left', 'slide-right', 'slide-up', 'slide-down');
       panel.classList.toggle('active', isTarget);
       if (isTarget) {
         void panel.offsetWidth;
         panel.classList.add(dirClass);
       }
     });
+
+    if (tabId === 'dashboard') renderDashboard();
+  }
+
+  function renderDashboard() {
+    const kpiViews = document.getElementById('kpi-views');
+    if (!kpiViews) return;
+
+    const views = (state.analytics.views || []).filter((v) => matchesMonth(v.month));
+    const reaches = (state.analytics.reaches || []).filter((r) => matchesMonth(r.month));
+    const docs = state.documents.filter((d) => matchesMonth((d.doc_date || '').slice(0, 7)));
+
+    const waCount = reaches.filter((r) => r.channel !== 'call').length;
+    const callCount = reaches.filter((r) => r.channel === 'call').length;
+
+    const invDocs = docs.filter((d) => d.doc_type === 'INVOICE');
+    const qtDocs = docs.filter((d) => d.doc_type === 'QUOTATION');
+    const invTotal = invDocs.reduce((sum, d) => sum + calcDocTotals(d).grand, 0);
+    const qtTotal = qtDocs.reduce((sum, d) => sum + calcDocTotals(d).grand, 0);
+    const convRate = views.length ? Math.min(100, Math.round((reaches.length / views.length) * 100)) : 0;
+
+    kpiViews.textContent = String(views.length);
+    document.getElementById('kpi-views-sub').textContent = selectedMonth === 'all'
+      ? 'Keseluruhan kunjungan laman web'
+      : `Kunjungan · ${formatMonthLabel(selectedMonth)}`;
+    document.getElementById('kpi-reaches').textContent = String(reaches.length);
+    document.getElementById('kpi-reaches-sub').textContent = `${waCount} WhatsApp · ${callCount} Panggilan`;
+    document.getElementById('kpi-inv-count').textContent = String(invDocs.length);
+    document.getElementById('kpi-inv-total').textContent = `Nilai: ${formatRM(invTotal)}`;
+    document.getElementById('kpi-qt-count').textContent = String(qtDocs.length);
+    document.getElementById('kpi-qt-total').textContent = `Nilai: ${formatRM(qtTotal)}`;
+
+    document.getElementById('dash-conv-rate').textContent = `${convRate}%`;
+    document.getElementById('dash-sum-inv').textContent = formatRM(invTotal);
+    document.getElementById('dash-sum-qt').textContent = formatRM(qtTotal);
+
+    // Interactive 6-Month Bar Chart
+    const recent6 = getRecentMonths(6);
+    const chartStats = recent6.map((m) => {
+      const mInv = state.documents.filter((d) => d.doc_type === 'INVOICE' && (d.doc_date || '').slice(0, 7) === m).length;
+      const mQt = state.documents.filter((d) => d.doc_type === 'QUOTATION' && (d.doc_date || '').slice(0, 7) === m).length;
+      const mReach = (state.analytics.reaches || []).filter((r) => r.month === m).length;
+      return { m, mInv, mQt, mReach };
+    });
+    const maxVal = Math.max(1, ...chartStats.flatMap((c) => [c.mInv, c.mQt, c.mReach]));
+    const chartEl = document.getElementById('dash-chart-bars');
+    chartEl.innerHTML = chartStats.map((c) => {
+      const hInv = Math.max(5, Math.round((c.mInv / maxVal) * 100));
+      const hQt = Math.max(5, Math.round((c.mQt / maxVal) * 100));
+      const hReach = Math.max(5, Math.round((c.mReach / maxVal) * 100));
+      const active = selectedMonth === c.m ? ' active' : '';
+      return `
+        <button type="button" class="dc-col${active}" data-chart-month="${esc(c.m)}" title="${esc(formatMonthLabel(c.m))}: ${c.mInv} Invois, ${c.mQt} Quotation, ${c.mReach} Hubungi">
+          <span class="dc-bars">
+            <span class="dc-bar inv" style="height:${hInv}%;"></span>
+            <span class="dc-bar qt" style="height:${hQt}%;"></span>
+            <span class="dc-bar reach" style="height:${hReach}%;"></span>
+          </span>
+          <span class="dc-lbl">${esc(formatMonthLabel(c.m, true))}</span>
+        </button>
+      `;
+    }).join('');
+
+    chartEl.querySelectorAll('[data-chart-month]').forEach((btn) => {
+      btn.addEventListener('click', () => setSelectedMonth(btn.dataset.chartMonth));
+    });
+
+    // Live Sequence Health Card (Invoice & Quotation)
+    const invSeq = analyzeSequence('INVOICE');
+    const qtSeq = analyzeSequence('QUOTATION');
+    const hasAnyGap = invSeq.savedGaps.length > 0 || qtSeq.savedGaps.length > 0;
+    const badge = document.getElementById('dash-seq-badge');
+    badge.className = `seq-pill ${hasAnyGap ? 'warn' : 'ok'}`;
+    badge.textContent = hasAnyGap ? 'Ada No. Terskip' : 'Berurutan';
+
+    const seqBody = document.getElementById('dash-seq-body');
+    seqBody.innerHTML = [
+      { label: 'Invois', type: 'INVOICE', seq: invSeq },
+      { label: 'Quotation', type: 'QUOTATION', seq: qtSeq }
+    ].map(({ label, type, seq }) => {
+      const gap = seq.savedGaps.length > 0;
+      const gapTxt = gap
+        ? `Terskip: ${seq.savedGaps.slice(0, 3).join(', ')}${seq.savedGaps.length > 3 ? ` (+${seq.savedGaps.length - 3})` : ''}`
+        : `Terakhir: ${seq.lastDocNo} · Seterusnya: ${seq.nextDocNo}`;
+      return `
+        <div class="dseq-row${gap ? ' has-gap' : ''}">
+          <div>
+            <div class="dseq-title">${esc(label)}</div>
+            <div class="dseq-sub">${esc(gapTxt)}</div>
+          </div>
+          ${gap
+            ? `<button type="button" class="seq-fix-btn" data-dash-renumber="${esc(type)}">Susun Semula</button>`
+            : `<button type="button" class="seq-reset-btn" data-dash-open-new="${esc(type)}">+ ${esc(seq.nextDocNo.split('-').pop())}</button>`}
+        </div>
+      `;
+    }).join('');
+
+    seqBody.querySelectorAll('[data-dash-renumber]').forEach((btn) => {
+      btn.addEventListener('click', () => renumberDocsSequentially(btn.dataset.dashRenumber));
+    });
+    seqBody.querySelectorAll('[data-dash-open-new]').forEach((btn) => {
+      btn.addEventListener('click', () => startNewDocFromAnywhere(btn.dataset.dashOpenNew));
+    });
+
+    // Recent Activity Feed
+    const events = [
+      ...docs.map((d) => ({
+        ts: new Date(d.doc_date || todayISO()).getTime(),
+        dot: d.doc_type === 'QUOTATION' ? 'qt' : 'inv',
+        text: `${d.doc_no} · ${d.client_name || 'Tanpa Nama'}`,
+        meta: formatRM(calcDocTotals(d).grand)
+      })),
+      ...reaches.map((r) => ({
+        ts: r.ts || Date.now(),
+        dot: r.channel === 'call' ? 'call' : 'wa',
+        text: `Pelanggan klik ${r.channel === 'call' ? 'Panggilan' : 'WhatsApp'} (${r.source})`,
+        meta: formatMonthLabel(r.month, true)
+      }))
+    ].sort((a, b) => b.ts - a.ts).slice(0, 4);
+
+    const recentEl = document.getElementById('dash-recent-list');
+    if (!events.length) {
+      recentEl.innerHTML = `<div style="font-size:12.5px;color:var(--muted);text-align:center;padding:10px 0;">Tiada aktiviti direkodkan bagi ${esc(formatMonthLabel(selectedMonth))}.</div>`;
+    } else {
+      recentEl.innerHTML = events.map((ev) => `
+        <div class="dr-item">
+          <div class="dr-left">
+            <span class="dr-dot ${esc(ev.dot)}"></span>
+            <span class="dr-text">${esc(ev.text)}</span>
+          </div>
+          <span class="dr-meta">${esc(ev.meta)}</span>
+        </div>
+      `).join('');
+    }
+  }
+
+  function startNewDocFromAnywhere(type) {
+    draft = createEmptyDraft(type);
+    hydrateDraftIntoForm();
+    renderItemsEditor();
+    renderA4Preview();
+    setAdminTab('dokumen');
+    setDocSubView('editor');
+    setEditorStep(0);
+    showToast(`Draf ${type === 'QUOTATION' ? 'Quotation' : 'Invois'} baharu dicipta (${draft.doc_no}).`);
   }
 
   function setCompactDocView(target) {
@@ -601,6 +1019,7 @@
     document.getElementById('f-terms').value = draft.terms || '';
     document.getElementById('f-sign-text').value = draft.signature_text || '';
     document.getElementById('f-manager-name').value = draft.manager_name || '';
+    updateSequenceUI(false);
   }
 
   function renderPresetChips() {
@@ -748,13 +1167,53 @@
 
   function renderDocHistory() {
     document.getElementById('history-count').textContent = state.documents.length;
+
+    // Sequence Gap Banner in Riwayat Dokumen
+    const banner = document.getElementById('hist-seq-banner');
+    if (banner) {
+      const invSeq = analyzeSequence('INVOICE');
+      const qtSeq = analyzeSequence('QUOTATION');
+      const gapParts = [];
+      if (invSeq.savedGaps.length) gapParts.push(`Invois terskip: ${invSeq.savedGaps.slice(0, 4).join(', ')}`);
+      if (qtSeq.savedGaps.length) gapParts.push(`Quotation terskip: ${qtSeq.savedGaps.slice(0, 4).join(', ')}`);
+      if (gapParts.length) {
+        banner.style.display = 'flex';
+        banner.innerHTML = `
+          <div class="seq-alert-head">
+            <svg aria-hidden="true"><use href="#i-alert"/></svg>
+            <div>Amaran Urutan Nombor — ${esc(gapParts.join(' · '))}</div>
+          </div>
+          <div class="seq-alert-actions">
+            ${invSeq.savedGaps.length ? `<button type="button" class="seq-fix-btn" data-hist-renum="INVOICE">Susun Semula Invois</button>` : ''}
+            ${qtSeq.savedGaps.length ? `<button type="button" class="seq-fix-btn" data-hist-renum="QUOTATION">Susun Semula Quotation</button>` : ''}
+          </div>
+        `;
+        banner.querySelectorAll('[data-hist-renum]').forEach((btn) => {
+          btn.addEventListener('click', () => renumberDocsSequentially(btn.dataset.histRenum));
+        });
+      } else {
+        banner.style.display = 'none';
+        banner.innerHTML = '';
+      }
+    }
+
+    const filtered = state.documents.filter((doc) => {
+      const monthOk = matchesMonth((doc.doc_date || '').slice(0, 7));
+      const typeOk = histTypeFilter === 'ALL' || doc.doc_type === histTypeFilter;
+      return monthOk && typeOk;
+    });
+
+    const filteredTotal = filtered.reduce((sum, d) => sum + calcDocTotals(d).grand, 0);
+    const sumEl = document.getElementById('hist-month-summary');
+    if (sumEl) sumEl.textContent = `${filtered.length} dokumen · ${formatRM(filteredTotal)}`;
+
     const list = document.getElementById('doc-history-list');
-    if (!state.documents.length) {
-      list.innerHTML = '<div class="admin-card" style="text-align:center;color:var(--muted);">Belum ada Invois atau Quotation tersimpan.</div>';
+    if (!filtered.length) {
+      list.innerHTML = `<div class="admin-card" style="text-align:center;color:var(--muted);">Tiada rekod dokumen bagi ${esc(formatMonthLabel(selectedMonth))}.</div>`;
       return;
     }
 
-    list.innerHTML = state.documents.map((doc) => {
+    list.innerHTML = filtered.map((doc) => {
       const totals = calcDocTotals(doc);
       const isQt = doc.doc_type === 'QUOTATION';
       const delKey = `doc:${doc.id}`;
@@ -823,7 +1282,10 @@
         pendingDeleteKey = null;
         state.documents = state.documents.filter((d) => d.id !== id);
         saveState();
+        syncMonthSelectors();
         renderDocHistory();
+        renderDashboard();
+        updateSequenceUI(false);
         showToast('Dokumen telah dipadam.');
       });
     });
@@ -833,10 +1295,11 @@
     if (!draft.client_name.trim()) {
       setCompactDocView('editor');
       setEditorStep(1);
-      showToast('Sila masukkan Nama Pelanggan terlebih dahulu.');
+      showToast('Sila masukkan Nama Pelanggan terlebih dahulu.', 'warn');
       document.getElementById('f-client-name').focus();
       return;
     }
+    const seqBefore = analyzeSequence(draft.doc_type, draft.doc_no, draft.id, draft.doc_date);
     const copy = clone(draft);
     if (!copy.id) {
       copy.id = `doc-${Date.now()}`;
@@ -848,8 +1311,19 @@
       else state.documents.unshift(copy);
     }
     saveState();
+    syncMonthSelectors();
     renderDocHistory();
-    showToast(`${copy.doc_type} ${copy.doc_no} berjaya disimpan.`);
+    renderDashboard();
+    updateSequenceUI(false);
+
+    if (seqBefore.draftSkipped.length) {
+      const skippedTxt = seqBefore.draftSkipped.slice(0, 3).join(', ');
+      showToast(`${copy.doc_type} ${copy.doc_no} disimpan, tetapi ada no. terskip (${skippedTxt})!`, 'warn');
+    } else if (seqBefore.isDuplicate) {
+      showToast(`${copy.doc_type} ${copy.doc_no} disimpan (amaran: nombor bertindih).`, 'warn');
+    } else {
+      showToast(`${copy.doc_type} ${copy.doc_no} berjaya disimpan.`);
+    }
   }
 
   function shareDocWhatsApp() {
@@ -908,7 +1382,16 @@
 
   function renderAdminWorkList() {
     const list = document.getElementById('admin-work-list');
-    list.innerHTML = state.portfolio.map((item) => {
+    const filtered = state.portfolio.filter((item) => matchesMonth(item.month));
+    const sumEl = document.getElementById('work-month-summary');
+    if (sumEl) sumEl.textContent = `${filtered.length} foto`;
+
+    if (!filtered.length) {
+      list.innerHTML = `<div class="admin-card" style="grid-column:1/-1;text-align:center;color:var(--muted);">Tiada foto kerja bagi ${esc(formatMonthLabel(selectedMonth))}.</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map((item) => {
       const delKey = `work:${item.id}`;
       return `
         <div class="crud-photo-card">
@@ -916,7 +1399,7 @@
           <div class="crud-photo-foot">
             <div>
               <div style="font-weight:700;font-size:14px;color:var(--navy-sidebar);">${esc(item.title)}</div>
-              <div style="font-size:12px;color:var(--muted);">${esc(item.category)}</div>
+              <div style="font-size:12px;color:var(--muted);">${esc(item.category)}${item.month ? ` · ${esc(formatMonthLabel(item.month, true))}` : ''}</div>
             </div>
             <div style="display:flex;gap:4px;">
               <button type="button" class="btn-edit-text" data-edit-work="${esc(item.id)}">Edit</button>
@@ -965,13 +1448,22 @@
 
   function renderAdminReviewList() {
     const list = document.getElementById('admin-review-list');
-    list.innerHTML = state.reviews.map((rev) => {
+    const filtered = state.reviews.filter((rev) => matchesMonth(rev.month));
+    const sumEl = document.getElementById('rev-month-summary');
+    if (sumEl) sumEl.textContent = `${filtered.length} ulasan`;
+
+    if (!filtered.length) {
+      list.innerHTML = `<div class="admin-card" style="grid-column:1/-1;text-align:center;color:var(--muted);">Tiada ulasan pelanggan bagi ${esc(formatMonthLabel(selectedMonth))}.</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map((rev) => {
       const delKey = `rev:${rev.id}`;
       return `
         <div class="crud-rev-card">
           <div>
             <div style="color:var(--amber);font-size:13px;letter-spacing:0.08em;margin-bottom:4px;">★★★★★</div>
-            <div style="font-weight:700;font-size:14.5px;color:var(--navy-sidebar);">${esc(rev.author)} · <span style="color:var(--muted);font-weight:500;">${esc(rev.location)}</span></div>
+            <div style="font-weight:700;font-size:14.5px;color:var(--navy-sidebar);">${esc(rev.author)} · <span style="color:var(--muted);font-weight:500;">${esc(rev.location)}${rev.month ? ` · ${esc(formatMonthLabel(rev.month, true))}` : ''}</span></div>
             <p style="margin:6px 0 0;font-size:13.5px;color:#475569;">“${esc(rev.text)}”</p>
           </div>
           <div style="text-align:right;">
@@ -1134,6 +1626,50 @@
     });
     setEditorStep(0);
 
+    // Shared Month Filter Controls (Dashboard, Riwayat, Galeri & Ulasan)
+    document.querySelectorAll('[data-month-sync]').forEach((sel) => {
+      sel.addEventListener('change', () => setSelectedMonth(sel.value));
+    });
+    document.querySelectorAll('[data-month-quick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setSelectedMonth(btn.dataset.monthQuick === 'all' ? 'all' : currentMonthKey());
+      });
+    });
+    const prevM = document.getElementById('dash-month-prev');
+    const nextM = document.getElementById('dash-month-next');
+    if (prevM) prevM.addEventListener('click', () => shiftSelectedMonth(-1));
+    if (nextM) nextM.addEventListener('click', () => shiftSelectedMonth(1));
+
+    // Riwayat Dokumen Type Filter
+    document.querySelectorAll('[data-hist-type]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        histTypeFilter = btn.dataset.histType || 'ALL';
+        document.querySelectorAll('[data-hist-type]').forEach((b) => b.classList.toggle('active', b === btn));
+        renderDocHistory();
+      });
+    });
+
+    // Dashboard Quick Create Buttons
+    const dashNewInv = document.getElementById('dash-new-inv');
+    const dashNewQt = document.getElementById('dash-new-qt');
+    if (dashNewInv) dashNewInv.addEventListener('click', () => startNewDocFromAnywhere('INVOICE'));
+    if (dashNewQt) dashNewQt.addEventListener('click', () => startNewDocFromAnywhere('QUOTATION'));
+
+    // Landing Page Customer Reach Tracking (WhatsApp & Call CTAs)
+    const reachTargets = [
+      ['hero-wa-btn', 'whatsapp', 'Panel Suis Hero'],
+      ['top-wa-link', 'whatsapp', 'Ikon Atas'],
+      ['top-phone-link', 'call', 'Telefon Atas'],
+      ['footer-wa-btn', 'whatsapp', 'Waktu Operasi'],
+      ['footer-tel-link', 'call', 'Telefon Bawah'],
+      ['dock-wa-btn', 'whatsapp', 'Dock Mobile'],
+      ['dock-call-btn', 'call', 'Telefon Dock']
+    ];
+    reachTargets.forEach(([id, channel, source]) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', () => recordCustomerReach(channel, source));
+    });
+
     // Document Sub-views & Actions
     document.getElementById('subview-editor-btn').addEventListener('click', () => setDocSubView('editor'));
     document.getElementById('subview-history-btn').addEventListener('click', () => {
@@ -1148,7 +1684,7 @@
       renderA4Preview();
       setDocSubView('editor');
       setEditorStep(0);
-      showToast('Draf Invois baharu dicipta.');
+      showToast(`Draf Invois baharu dicipta (${draft.doc_no}).`);
     });
 
     document.getElementById('new-qt-btn').addEventListener('click', () => {
@@ -1158,8 +1694,11 @@
       renderA4Preview();
       setDocSubView('editor');
       setEditorStep(0);
-      showToast('Draf Quotation baharu dicipta.');
+      showToast(`Draf Quotation baharu dicipta (${draft.doc_no}).`);
     });
+
+    const resetSeqBtn = document.getElementById('reset-seq-btn');
+    if (resetSeqBtn) resetSeqBtn.addEventListener('click', resetDraftSeqToLast);
 
     document.getElementById('save-doc-btn').addEventListener('click', saveCurrentDoc);
     document.getElementById('wa-doc-btn').addEventListener('click', shareDocWhatsApp);
@@ -1177,7 +1716,9 @@
         const nextType = btn.dataset.doctype;
         if (draft.doc_type === nextType) return;
         draft.doc_type = nextType;
-        if (nextType === 'QUOTATION' && draft.doc_no.startsWith('SSB-INV')) {
+        if (!draft.id) {
+          draft.doc_no = nextDocNumber(nextType);
+        } else if (nextType === 'QUOTATION' && draft.doc_no.startsWith('SSB-INV')) {
           draft.doc_no = draft.doc_no.replace('SSB-INV', 'SSB-QT');
         } else if (nextType === 'INVOICE' && draft.doc_no.startsWith('SSB-QT')) {
           draft.doc_no = draft.doc_no.replace('SSB-QT', 'SSB-INV');
@@ -1209,9 +1750,14 @@
     ];
     fieldMap.forEach(([id, key]) => {
       const el = document.getElementById(id);
-      const handler = () => {
+      const handler = (ev) => {
         draft[key] = ['tax_pct', 'discount_rm', 'deposit_rm'].includes(key) ? Number(el.value || 0) : el.value;
         renderA4Preview();
+        if (key === 'doc_no') {
+          updateSequenceUI(ev.type === 'change');
+        } else if (key === 'doc_date') {
+          updateSequenceUI(false);
+        }
       };
       el.addEventListener('input', handler);
       el.addEventListener('change', handler);
@@ -1391,10 +1937,12 @@
           id: `proj-${Date.now()}`,
           title,
           category,
+          month: currentMonthKey(),
           caption,
           image: uploaded || urlInput || 'images/kerja-db-board.jpg'
         });
         saveState();
+        syncMonthSelectors();
         renderPortfolio();
         renderAdminWorkList();
         resetWorkForm();
@@ -1427,8 +1975,9 @@
         resetRevForm();
         showToast('Ulasan pelanggan dikemas kini.');
       } else {
-        state.reviews.unshift({ id: `rev-${Date.now()}`, author, location, rating: 5, text });
+        state.reviews.unshift({ id: `rev-${Date.now()}`, author, location, month: currentMonthKey(), rating: 5, text });
         saveState();
+        syncMonthSelectors();
         renderReviews();
         renderAdminReviewList();
         resetRevForm();
@@ -1469,6 +2018,7 @@
     renderAll();
     bindEvents();
     initReveal();
+    recordPageView();
     if (window.location.hash === '#admin') openAdminView();
   });
 })();

@@ -152,6 +152,7 @@ window.SS_BAROKAH_CONFIG = {
       id: 'proj-1',
       title: 'Papan DB',
       category: 'Electrical Works',
+      month: '2026-12',
       image: 'images/kerja-db-board.jpg',
       caption: 'Pemasangan & susunan kemas papan DB 3-fasa dengan label litar lengkap.'
     },
@@ -159,6 +160,7 @@ window.SS_BAROKAH_CONFIG = {
       id: 'proj-2',
       title: 'Kipas & lampu siling',
       category: 'Electrical Works',
+      month: '2026-12',
       image: 'images/kipas-lampu-siling.jpg',
       caption: 'Pemasangan kipas siling dan lampu downlight LED ruang tamu rumah teres.'
     },
@@ -166,6 +168,7 @@ window.SS_BAROKAH_CONFIG = {
       id: 'proj-3',
       title: 'Lampu gudang',
       category: 'Electrical Works',
+      month: '2026-11',
       image: 'images/lampu-gudang.jpg',
       caption: 'Pemasangan lampu high-bay LED dan konduit industri untuk ruang gudang.'
     },
@@ -173,6 +176,7 @@ window.SS_BAROKAH_CONFIG = {
       id: 'proj-4',
       title: 'Ujian earth',
       category: 'Electrical Works',
+      month: '2026-11',
       image: 'images/ujian-earth.jpg',
       caption: 'Pemeriksaan rintangan earthing menggunakan meter digital bagi menjamin keselamatan.'
     },
@@ -180,6 +184,7 @@ window.SS_BAROKAH_CONFIG = {
       id: 'proj-5',
       title: 'Servis & pasang aircond',
       category: 'Aircond',
+      month: '2026-12',
       image: 'images/servis-aircond.jpg',
       caption: 'Pemasangan kemas unit split aircond dengan casing paip dan ujian suhu.'
     },
@@ -187,6 +192,7 @@ window.SS_BAROKAH_CONFIG = {
       id: 'proj-6',
       title: 'Ubah suai & binaan',
       category: 'Construction & Renovation',
+      month: '2026-11',
       image: 'images/kerja-renovation.jpg',
       caption: 'Kerja ubah suai dapur, plaster siling, pendawaian plug dan pemasangan jubin.'
     }
@@ -197,6 +203,7 @@ window.SS_BAROKAH_CONFIG = {
       id: 'rev-1',
       author: 'Sharon Alexander',
       location: 'Klang',
+      month: '2026-12',
       rating: 5,
       text: 'Kerja sangat kemas dan pantas. Pasukan SS BAROKAH ELECTRIC terangkan punca elektrik trip dengan jelas sebelum tukar MCB. Harga pun berpatutan.'
     },
@@ -204,6 +211,7 @@ window.SS_BAROKAH_CONFIG = {
       id: 'rev-2',
       author: 'Juliana Yahya',
       location: 'Shah Alam',
+      month: '2026-12',
       rating: 5,
       text: 'Pasang kipas siling, downlight dan water heater satu rumah. Semua diuji siap bacaan earth. Memang puas hati dan menepati masa.'
     },
@@ -211,6 +219,7 @@ window.SS_BAROKAH_CONFIG = {
       id: 'rev-3',
       author: 'CS Fun',
       location: 'Klang',
+      month: '2026-12',
       rating: 5,
       text: 'Sangat profesional. Panggil SS BAROKAH ELECTRIC untuk baiki wiring dan pasang aircond bilik tidur — hasil kerja bersih, tak tinggalkan habuk.'
     },
@@ -218,6 +227,7 @@ window.SS_BAROKAH_CONFIG = {
       id: 'rev-4',
       author: 'Zafeena Anis',
       location: 'Shah Alam',
+      month: '2026-11',
       rating: 5,
       text: 'Mudah berurusan melalui WhatsApp. Terus dapat slot hari yang sama untuk tambah plug point dapur dan servis aircond.'
     },
@@ -225,6 +235,7 @@ window.SS_BAROKAH_CONFIG = {
       id: 'rev-5',
       author: 'Zaini Zainalabidin',
       location: 'Klang',
+      month: '2026-11',
       rating: 5,
       text: 'Sudah beberapa kali guna khidmat SS BAROKAH ELECTRIC untuk rumah dan kedai. Dari kerja DB box sampai ubah suai kecil, kualiti terbaik.'
     },
@@ -232,6 +243,7 @@ window.SS_BAROKAH_CONFIG = {
       id: 'rev-6',
       author: 'Pai Pai Law',
       location: 'Puchong',
+      month: '2026-10',
       rating: 5,
       text: 'Reliable team in Klang Valley. Fixed our warehouse lighting and checked all safety breakers thoroughly. Highly recommended.'
     }
@@ -291,6 +303,31 @@ window.SS_BAROKAH_CONFIG = {
       bank_account_no: '',
       bank_account_name: 'SS Barokah Electrical Enterprise',
       terms: 'Bayaran penuh perlu dijelaskan dalam tempoh 7 hari selepas kerja siap. Waranti workmanship 30 hari untuk kerja pemasangan & pembaikan.',
+      signature_text: 'SS Barokah',
+      manager_name: 'SS BAROKAH ELECTRIC'
+    },
+    {
+      id: 'doc-seed-2',
+      doc_type: 'QUOTATION',
+      doc_no: 'SSB-QT-2026-001',
+      doc_date: '2026-12-20',
+      client_name: 'PN NURUL HUDA',
+      client_phone: '017-821 4409',
+      client_address: 'No 8, Jalan Kristal 7/76\nSeksyen 7, 40000 Shah Alam\nSelangor',
+      site_title: 'KEDIAMAN SEMI-D',
+      site_phone: '017-821 4409',
+      site_address: 'No 8, Jalan Kristal 7/76\nSeksyen 7, 40000 Shah Alam\nSelangor',
+      items: [
+        { desc: 'Pemasangan Unit Aircond Baru (Upah & Copper)', price: 280, qty: 2 },
+        { desc: 'Tambah Plug Point 13A + Wiring Baru', price: 140, qty: 3 }
+      ],
+      tax_pct: 0,
+      discount_rm: 0,
+      deposit_rm: 0,
+      bank_name: 'Maybank',
+      bank_account_no: '',
+      bank_account_name: 'SS Barokah Electrical Enterprise',
+      terms: 'Sebut harga ini sah selama 14 hari dari tarikh dikeluarkan. Deposit 50% diperlukan sebelum kerja dimulakan dan baki 50% selepas kerja selesai.',
       signature_text: 'SS Barokah',
       manager_name: 'SS BAROKAH ELECTRIC'
     }
