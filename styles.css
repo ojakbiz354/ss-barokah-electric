@@ -848,7 +848,7 @@ button { cursor: pointer; }
 /* Notification #4: Toast + Bar Masa (Auto-Dismiss) */
 .toast {
   position: fixed;
-  bottom: 24px;
+  bottom: 80px;
   right: 24px;
   min-width: 270px;
   max-width: 360px;
@@ -888,6 +888,40 @@ button { cursor: pointer; }
 .toast-bar { height: 3.5px; width: 100%; background: #eef1f6; }
 .toast-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--amber) 0%, #f0b447 100%); transform-origin: left center; }
 .toast.show .toast-bar-fill.running { animation: toastBarShrink 2.8s linear forwards; }
+
+/* Floating Scroll-to-Top Button (Executive Gradient Glow) */
+.scroll-top-btn {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: linear-gradient(135deg, #0f2a4a 0%, #1d4b80 100%);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 22px rgba(15, 42, 74, 0.34);
+  z-index: 650;
+  opacity: 0;
+  transform: translateY(14px) scale(0.9);
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease-sb), transform 0.25s var(--ease-sb), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.scroll-top-btn svg { width: 20px; height: 20px; transition: transform 0.2s ease; }
+.scroll-top-btn.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.scroll-top-btn:hover {
+  transform: translateY(-3px) scale(1.04);
+  border-color: var(--amber);
+  box-shadow: 0 12px 28px rgba(15, 42, 74, 0.45);
+}
+.scroll-top-btn:hover svg { transform: translateY(-1px); }
+.scroll-top-btn:active { transform: translateY(0) scale(0.95); }
 
 /* ==========================================================================
    Cohesive Motion Keyframes
@@ -941,6 +975,7 @@ button { cursor: pointer; }
 
 @media (max-width: 1023px) {
   .toast { bottom: 84px; right: 14px; left: 14px; max-width: none; }
+  .scroll-top-btn { right: 14px; bottom: 84px; width: 42px; height: 42px; }
 }
 
 /* ==========================================================================

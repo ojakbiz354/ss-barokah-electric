@@ -1346,6 +1346,19 @@
       }
     });
 
+    // Scroll-to-Top Button
+    const scrollTopBtn = document.getElementById('scroll-top-btn');
+    if (scrollTopBtn) {
+      const toggleScrollTop = () => {
+        scrollTopBtn.classList.toggle('visible', window.scrollY > 280);
+      };
+      window.addEventListener('scroll', toggleScrollTop, { passive: true });
+      toggleScrollTop();
+      scrollTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
     window.addEventListener('hashchange', () => {
       if (window.location.hash === '#admin') openAdminView();
       else closeAdminView();
