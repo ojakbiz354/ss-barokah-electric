@@ -503,11 +503,27 @@ a:focus {
 .admin-login-sub { font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; color: var(--amber); text-transform: uppercase; margin-top: 4px; }
 .admin-login-lead { margin: 0 0 20px; font-size: 14.5px; line-height: 1.55; color: #5f6b78; }
 .admin-login-foot { margin-top: 26px; font-size: 13px; color: rgba(255, 255, 255, 0.78); text-align: center; }
-.demo-hint-box { margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: #fffbeb; border: 1px solid #f7e1a0; font-size: 13px; color: #78480a; line-height: 1.5; }
 
 .pw-wrap { position: relative; }
-.pw-eye { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; padding: 4px 8px; }
-.pw-eye:hover { color: var(--navy-sidebar); }
+.pw-eye {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+.pw-eye svg { width: 18px; height: 18px; }
+.pw-eye:hover { color: var(--navy-sidebar); background: #f1f5f9; }
+.pw-eye:active { transform: translateY(-50%) scale(0.92); }
 
 /* Authenticated Workspace */
 .admin-workspace { display: none; min-height: 100vh; }
@@ -515,6 +531,8 @@ a:focus {
 
 .admin-sidebar {
   width: var(--sb-w);
+  min-width: var(--sb-w);
+  max-width: var(--sb-w);
   flex: 0 0 var(--sb-w);
   background: var(--navy-sidebar);
   color: #ffffff;
@@ -525,27 +543,29 @@ a:focus {
   position: sticky;
   top: 0;
   height: 100vh;
-  transition: width 0.28s var(--ease-sb), flex-basis 0.28s var(--ease-sb);
+  transition: width 0.26s var(--ease-sb), min-width 0.26s var(--ease-sb), max-width 0.26s var(--ease-sb), flex-basis 0.26s var(--ease-sb);
   overflow: hidden;
   z-index: 40;
 }
 
 .admin-workspace.sb-collapsed .admin-sidebar {
   width: var(--sb-w-mini);
+  min-width: var(--sb-w-mini);
+  max-width: var(--sb-w-mini);
   flex: 0 0 var(--sb-w-mini);
 }
 
+/* Fixed 16px left padding keeps 40px logo dead-center in 72px rail (zero jump / flicker) */
 .sidebar-brand {
   display: flex;
   align-items: center;
   justify-content: flex-start;
   gap: 11px;
-  padding: 16px 14px;
+  padding: 16px 14px 16px 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   min-height: 72px;
-  transition: padding 0.28s var(--ease-sb);
+  overflow: hidden;
 }
-.admin-workspace.sb-collapsed .sidebar-brand { justify-content: center; padding: 16px 8px; gap: 0; }
 
 /* Sidebar Brand Toggle: Open = Right Aligned | Collapsed = Hidden Behind Logo */
 .sb-logo-toggle {
@@ -620,7 +640,8 @@ a:focus {
   place-items: center;
   flex-shrink: 0;
   padding: 0;
-  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease, width 0.24s var(--ease-sb), transform 0.16s ease;
+  opacity: 1;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, opacity 0.16s ease 0.08s, transform 0.16s ease;
 }
 .sb-right-toggle svg { width: 18px; height: 18px; }
 .sb-right-toggle:hover {
@@ -630,37 +651,40 @@ a:focus {
 }
 .sb-right-toggle:active { transform: scale(0.92); }
 .admin-workspace.sb-collapsed .sb-right-toggle {
-  width: 0;
   opacity: 0;
-  border-width: 0;
-  margin-left: 0;
-  overflow: hidden;
   pointer-events: none;
+  transition: opacity 0.06s ease;
 }
 
 .sb-brand-txt {
   flex: 1;
-  min-width: 0;
+  min-width: 118px;
   display: flex;
   flex-direction: column;
   line-height: 1.05;
   white-space: nowrap;
-  overflow: hidden;
-  max-width: 150px;
   opacity: 1;
-  transition: opacity 0.2s ease, max-width 0.26s var(--ease-sb);
+  visibility: visible;
+  transition: opacity 0.16s ease 0.08s, visibility 0s linear 0s;
 }
-.admin-workspace.sb-collapsed .sb-brand-txt { flex: 0 0 0; max-width: 0; opacity: 0; pointer-events: none; }
+.admin-workspace.sb-collapsed .sb-brand-txt {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.07s ease, visibility 0s linear 0.07s;
+}
 
 .sidebar-nav { padding: 16px 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 
+/* Fixed 16px left padding locks 20px icon dead-center inside 52px collapsed button (zero jump) */
 .snav-btn {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 12px;
   width: 100%;
   height: 44px;
-  padding: 0 14px;
+  padding: 0 16px;
   border-radius: 12px;
   border: none;
   background: transparent;
@@ -669,15 +693,23 @@ a:focus {
   font-weight: 600;
   text-align: left;
   white-space: nowrap;
-  overflow: hidden;
-  transition: background 0.18s ease, color 0.18s ease, padding 0.26s var(--ease-sb);
+  transition: background 0.18s ease, color 0.18s ease;
 }
-.snav-btn svg { width: 19px; height: 19px; flex-shrink: 0; }
+.snav-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
 .snav-btn:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
 .snav-btn.active { background: var(--amber); color: #0c2340; font-weight: 800; box-shadow: 0 6px 16px rgba(229, 152, 25, 0.28); }
-.snav-lbl { max-width: 175px; opacity: 1; overflow: hidden; transition: opacity 0.18s ease, max-width 0.26s var(--ease-sb); }
-.admin-workspace.sb-collapsed .snav-btn { padding: 0; justify-content: center; gap: 0; }
-.admin-workspace.sb-collapsed .snav-lbl { max-width: 0; opacity: 0; }
+.snav-lbl {
+  white-space: nowrap;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.16s ease 0.08s, visibility 0s linear 0s;
+}
+.admin-workspace.sb-collapsed .snav-lbl {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.07s ease, visibility 0s linear 0.07s;
+}
 
 /* Sidebar Footer: Admin Aktif + Compact Tetapan + Compact Keluar */
 .sidebar-footer { padding: 14px 10px 16px; border-top: 1px solid rgba(255, 255, 255, 0.09); display: flex; flex-direction: column; gap: 8px; }
@@ -689,10 +721,16 @@ a:focus {
   max-height: 60px;
   opacity: 1;
   overflow: hidden;
-  transition: max-height 0.25s var(--ease-sb), opacity 0.18s ease, padding 0.25s var(--ease-sb), border-width 0.25s ease;
+  transition: max-height 0.22s var(--ease-sb), opacity 0.14s ease 0.06s, padding 0.22s var(--ease-sb), border-width 0.2s ease;
 }
-.admin-workspace.sb-collapsed .admin-active-card { max-height: 0; opacity: 0; padding: 0; border-width: 0; }
-.admin-active-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); }
+.admin-workspace.sb-collapsed .admin-active-card {
+  max-height: 0;
+  opacity: 0;
+  padding: 0;
+  border-width: 0;
+  transition: max-height 0.2s var(--ease-sb), opacity 0.06s ease, padding 0.2s var(--ease-sb), border-width 0.16s ease;
+}
+.admin-active-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); white-space: nowrap; }
 .admin-active-email { font-size: 12.5px; font-weight: 700; color: #ffffff; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .sb-foot-actions { display: flex; gap: 7px; align-items: center; }
@@ -714,16 +752,26 @@ a:focus {
   gap: 7px;
   white-space: nowrap;
   overflow: hidden;
-  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, width 0.25s var(--ease-sb);
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 .sb-mini-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
 .sb-mini-btn:hover { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
 .sb-mini-btn.active { background: var(--amber); border-color: var(--amber); color: #0c2340; }
 .sb-mini-btn.logout { flex: 0 0 auto; background: rgba(185, 48, 66, 0.36); border-color: rgba(235, 98, 114, 0.3); color: #ffd6dc; }
 .sb-mini-btn.logout:hover { background: rgba(210, 52, 72, 0.65); color: #ffffff; }
-.sb-mini-lbl { max-width: 90px; opacity: 1; overflow: hidden; transition: opacity 0.16s ease, max-width 0.24s var(--ease-sb); }
+.sb-mini-lbl {
+  display: inline-block;
+  max-width: 80px;
+  opacity: 1;
+  overflow: hidden;
+  transition: opacity 0.14s ease 0.08s, max-width 0.18s var(--ease-sb);
+}
 .admin-workspace.sb-collapsed .sb-mini-btn { width: 44px; flex: 0 0 44px; padding: 0; gap: 0; }
-.admin-workspace.sb-collapsed .sb-mini-lbl { max-width: 0; opacity: 0; }
+.admin-workspace.sb-collapsed .sb-mini-lbl {
+  max-width: 0;
+  opacity: 0;
+  transition: opacity 0.06s ease, max-width 0.06s ease;
+}
 
 .admin-mobile-header, .admin-mobile-bnav { display: none; }
 
@@ -1602,9 +1650,8 @@ a:focus {
     flex: 0 0 var(--sb-w-mini);
     overflow: visible;
   }
-  .admin-workspace:not(.sb-expanded-mid) .sidebar-brand { justify-content: center; padding: 14px 8px; gap: 0; }
-  .admin-workspace:not(.sb-expanded-mid) .sb-brand-txt { flex: 0 0 0; max-width: 0; opacity: 0; pointer-events: none; }
-  .admin-workspace:not(.sb-expanded-mid) .sb-right-toggle { width: 0; opacity: 0; border-width: 0; margin-left: 0; overflow: hidden; pointer-events: none; }
+  .admin-workspace:not(.sb-expanded-mid) .sb-brand-txt { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.07s ease, visibility 0s linear 0.07s; }
+  .admin-workspace:not(.sb-expanded-mid) .sb-right-toggle { opacity: 0; pointer-events: none; transition: opacity 0.06s ease; }
   .admin-workspace:not(.sb-expanded-mid) .sb-logo-toggle { cursor: pointer; pointer-events: auto; }
   .admin-workspace:not(.sb-expanded-mid) .sb-logo-toggle:hover,
   .admin-workspace:not(.sb-expanded-mid) .sb-logo-toggle:focus-visible { border-color: var(--amber); outline: none; }
@@ -1612,21 +1659,21 @@ a:focus {
   .admin-workspace:not(.sb-expanded-mid) .sb-logo-toggle:focus-visible .sb-logo-face { opacity: 0; transform: scale(0.75); }
   .admin-workspace:not(.sb-expanded-mid) .sb-logo-toggle:hover .sb-toggle-face,
   .admin-workspace:not(.sb-expanded-mid) .sb-logo-toggle:focus-visible .sb-toggle-face { opacity: 1; transform: scale(1); }
-  .admin-workspace:not(.sb-expanded-mid) .snav-btn { padding: 0; justify-content: center; gap: 0; position: relative; overflow: visible; }
-  .admin-workspace:not(.sb-expanded-mid) .snav-lbl { max-width: 0; opacity: 0; }
-  .admin-workspace:not(.sb-expanded-mid) .admin-active-card { max-height: 0; opacity: 0; padding: 0; border-width: 0; }
+  .admin-workspace:not(.sb-expanded-mid) .snav-btn { position: relative; overflow: visible; }
+  .admin-workspace:not(.sb-expanded-mid) .snav-lbl { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.07s ease, visibility 0s linear 0.07s; }
+  .admin-workspace:not(.sb-expanded-mid) .admin-active-card { max-height: 0; opacity: 0; padding: 0; border-width: 0; transition: max-height 0.2s var(--ease-sb), opacity 0.06s ease, padding 0.2s var(--ease-sb), border-width 0.16s ease; }
   .admin-workspace:not(.sb-expanded-mid) .sb-foot-actions { flex-direction: column; gap: 6px; }
   .admin-workspace:not(.sb-expanded-mid) .sb-mini-btn { width: 44px; flex: 0 0 44px; padding: 0; gap: 0; position: relative; overflow: visible; }
-  .admin-workspace:not(.sb-expanded-mid) .sb-mini-lbl { max-width: 0; opacity: 0; }
+  .admin-workspace:not(.sb-expanded-mid) .sb-mini-lbl { max-width: 0; opacity: 0; transition: opacity 0.06s ease, max-width 0.06s ease; }
   .admin-workspace.sb-expanded-mid .admin-sidebar {
     width: var(--sb-w);
     min-width: var(--sb-w);
     max-width: var(--sb-w);
     flex: 0 0 var(--sb-w);
   }
-  .admin-workspace.sb-expanded-mid .sb-right-toggle { width: 34px; opacity: 1; border-width: 1px; margin-left: auto; pointer-events: auto; }
+  .admin-workspace.sb-expanded-mid .sb-right-toggle { opacity: 1; pointer-events: auto; transition: opacity 0.16s ease 0.08s; }
   .admin-workspace.sb-expanded-mid .sb-logo-toggle { cursor: default; pointer-events: none; }
-  .admin-workspace.sb-expanded-mid .sb-brand-txt { flex: 1; max-width: 150px; opacity: 1; pointer-events: auto; }
+  .admin-workspace.sb-expanded-mid .sb-brand-txt { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.16s ease 0.08s, visibility 0s linear 0s; }
 
   .admin-desk-header { padding: 12px 20px; }
   .admin-desk-title { font-size: 23px; }

@@ -724,12 +724,19 @@
   /* ======================================================================
      PORTAL ADMIN (#admin)
      ====================================================================== */
+  function encodeCred(val) {
+    try { return btoa(unescape(encodeURIComponent(String(val || '')))); } catch { return ''; }
+  }
+  function decodeCred(val) {
+    try { return decodeURIComponent(escape(atob(String(val || '')))); } catch { return ''; }
+  }
+
   function getRememberPref() {
     try {
       const raw = localStorage.getItem(REMEMBER_KEY);
-      return raw ? JSON.parse(raw) : { remember: true, email: '' };
+      return raw ? JSON.parse(raw) : { remember: true, email: '', pass: '' };
     } catch {
-      return { remember: true, email: '' };
+      return { remember: true, email: '', pass: '' };
     }
   }
 
@@ -789,8 +796,12 @@
       workspace.classList.remove('active');
       const pref = getRememberPref();
       const chk = document.getElementById('admin-remember-chk');
-      if (chk) chk.checked = pref.remember !== false;
-      document.getElementById('admin-email-input').value = pref.remember && pref.email ? pref.email : state.adminEmail;
+      const emailIn = document.getElementById('admin-email-input');
+      const passIn = document.getElementById('admin-pass-input');
+      const rememberOn = pref.remember !== false;
+      if (chk) chk.checked = rememberOn;
+      if (emailIn) emailIn.value = rememberOn && pref.email ? pref.email : '';
+      if (passIn) passIn.value = rememberOn && pref.pass ? decodeCred(pref.pass) : '';
     }
   }
 
@@ -1564,13 +1575,28 @@
       });
     });
 
-    // Show/Hide Password
-    document.getElementById('toggle-pw-btn').addEventListener('click', () => {
+    // Show/Hide Password (SVG Eye Icon)
+    const togglePwBtn = document.getElementById('toggle-pw-btn');
+    togglePwBtn.addEventListener('click', () => {
       const inp = document.getElementById('admin-pass-input');
       const show = inp.type === 'password';
       inp.type = show ? 'text' : 'password';
-      document.getElementById('toggle-pw-btn').textContent = show ? 'Tutup' : 'Lihat';
+      togglePwBtn.innerHTML = show
+        ? '<svg aria-hidden="true"><use href="#i-eye-off"/></svg>'
+        : '<svg aria-hidden="true"><use href="#i-eye"/></svg>';
+      togglePwBtn.setAttribute('aria-label', show ? 'Sembunyi kata laluan' : 'Tunjuk kata laluan');
+      togglePwBtn.title = show ? 'Sembunyi kata laluan' : 'Tunjuk kata laluan';
     });
+
+    // Clear remembered credentials immediately if user unticks "Ingat saya"
+    const rememberChk = document.getElementById('admin-remember-chk');
+    if (rememberChk) {
+      rememberChk.addEventListener('change', () => {
+        if (!rememberChk.checked) {
+          localStorage.setItem(REMEMBER_KEY, JSON.stringify({ remember: false, email: '', pass: '' }));
+        }
+      });
+    }
 
     document.getElementById('admin-login-form').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1584,14 +1610,15 @@
         if (remember) {
           localStorage.setItem(SESSION_KEY, payload);
           sessionStorage.removeItem(SESSION_KEY);
-          localStorage.setItem(REMEMBER_KEY, JSON.stringify({ remember: true, email }));
+          localStorage.setItem(REMEMBER_KEY, JSON.stringify({ remember: true, email, pass: encodeCred(pass) }));
         } else {
           sessionStorage.setItem(SESSION_KEY, payload);
           localStorage.removeItem(SESSION_KEY);
-          localStorage.setItem(REMEMBER_KEY, JSON.stringify({ remember: false, email: '' }));
+          localStorage.setItem(REMEMBER_KEY, JSON.stringify({ remember: false, email: '', pass: '' }));
         }
         err.style.display = 'none';
-        document.getElementById('admin-pass-input').value = '';
+        document.getElementById('admin-pass-input').type = 'password';
+        togglePwBtn.innerHTML = '<svg aria-hidden="true"><use href="#i-eye"/></svg>';
         syncAdminAuthUI();
         showToast(remember ? 'Berjaya log masuk (Ingat saya aktif).' : 'Berjaya log masuk untuk sesi ini.');
       } else {
@@ -1843,21 +1870,28 @@
       b.bankAccountName = b.companyName;
 
       const newMail = document.getElementById('st-admin-mail').value.trim();
+      const newPass = document.getElementById('st-admin-pass').value.trim();
       if (newMail) {
         state.adminEmail = newMail;
         const cur = getAdminSession();
         if (localStorage.getItem(SESSION_KEY)) {
           localStorage.setItem(SESSION_KEY, JSON.stringify({ ...(cur || {}), email: newMail }));
-          localStorage.setItem(REMEMBER_KEY, JSON.stringify({ remember: true, email: newMail }));
         } else {
           sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...(cur || {}), email: newMail }));
         }
         document.getElementById('sidebar-admin-email').textContent = newMail;
       }
-      const newPass = document.getElementById('st-admin-pass').value.trim();
       if (newPass) {
         state.adminPassword = newPass;
         document.getElementById('st-admin-pass').value = '';
+      }
+      const pref = getRememberPref();
+      if (pref.remember) {
+        localStorage.setItem(REMEMBER_KEY, JSON.stringify({
+          remember: true,
+          email: state.adminEmail,
+          pass: encodeCred(state.adminPassword)
+        }));
       }
 
       draft.signature_text = b.signatureText;
