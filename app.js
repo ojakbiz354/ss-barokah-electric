@@ -190,28 +190,17 @@
   }
 
   /* ======================================================================
-     MULTI-DEVICE CLOUD SYNC (Supabase REST API + Cross-Tab Sync)
+     FIREBASE REAL-TIME CLOUD SYNC (Auth + Firestore)
      ====================================================================== */
-  function getCloudConfig() {
-    try {
-      const localRaw = localStorage.getItem(CLOUD_CFG_KEY);
-      if (localRaw) {
-        const parsed = JSON.parse(localRaw);
-        if (parsed && parsed.url && parsed.anonKey) {
-          return { url: parsed.url.replace(/\/+$/, ''), anonKey: parsed.anonKey.trim() };
-        }
-      }
-    } catch { /* ignore */ }
-    const def = DEFAULTS.supabase || {};
-    if (def.url && def.anonKey) {
-      return { url: String(def.url).replace(/\/+$/, ''), anonKey: String(def.anonKey).trim() };
-    }
-    return { url: '', anonKey: '' };
+  let fbInitialized = false;
+  let fbAdminSubscribed = false;
+
+  function getFb() {
+    return window.SS_FIREBASE && window.SS_FIREBASE.isEnabled() ? window.SS_FIREBASE : null;
   }
 
   function hasCloudSync() {
-    const cfg = getCloudConfig();
-    return Boolean(cfg.url && cfg.anonKey);
+    return Boolean(getFb());
   }
 
   function updateCloudStatusBadge(label, ok) {
@@ -221,72 +210,228 @@
     badge.textContent = label;
   }
 
+  function fbSafe(promise, errLabel) {
+    if (!promise || typeof promise.catch !== 'function') return;
+    promise.then(() => {
+      if (getFb()?.getCurrentUser()) updateCloudStatusBadge('Firebase Cloud Aktif', true);
+    }).catch((err) => {
+      if (err && err.code === 'permission-denied') {
+        updateCloudStatusBadge('Perlu Publish Rules', false);
+        showToast('Sila publish Firestore Rules di Firebase Console.', 'warn');
+      } else if (errLabel) {
+        updateCloudStatusBadge('Ralat Sync Firebase', false);
+      }
+    });
+  }
+
+  function applyPulledCloudData(data) {
+    if (!data || typeof data !== 'object') return;
+    if (data.publicBusiness) {
+      state.business = { ...state.business, ...data.publicBusiness };
+    }
+    if (data.billing) {
+      state.business = {
+        ...state.business,
+        bankName: data.billing.bankName ?? state.business.bankName,
+        bankAccountName: data.billing.bankAccountName ?? state.business.bankAccountName,
+        bankAccountNo: data.billing.bankAccountNo ?? state.business.bankAccountNo
+      };
+    }
+    if (Array.isArray(data.portfolio) && data.portfolio.length) state.portfolio = data.portfolio;
+    if (Array.isArray(data.reviews) && data.reviews.length) state.reviews = data.reviews;
+    if (Array.isArray(data.documents)) state.documents = data.documents;
+    if (Array.isArray(data.bin)) state.bin = data.bin;
+    purgeExpiredBinItems(true);
+    saveState(true);
+    refreshAllViews();
+  }
+
   async function pushToCloud(manual = false) {
-    const cfg = getCloudConfig();
-    if (!cfg.url || !cfg.anonKey) {
-      if (manual) showToast('Masukkan Supabase URL & Anon Key dahulu.', 'warn');
+    const fb = getFb();
+    if (!fb) {
+      if (manual) showToast('Firebase tidak aktif pada sesi ini.', 'warn');
+      return false;
+    }
+    if (!fb.getCurrentUser()) {
+      if (manual) showToast('Sila log masuk dengan akaun Firebase Admin dahulu.', 'warn');
       return false;
     }
     try {
-      const res = await fetch(`${cfg.url}/rest/v1/site_state`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: cfg.anonKey,
-          Authorization: `Bearer ${cfg.anonKey}`,
-          Prefer: 'resolution=merge-duplicates,return=minimal'
-        },
-        body: JSON.stringify({
-          id: 'public_site',
-          payload: state,
-          updated_at: new Date().toISOString()
-        })
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      updateCloudStatusBadge('Cloud Sync Aktif', true);
-      if (manual) showToast('Data berjaya diselaraskan ke Cloud.');
+      await fb.pushFullState(state);
+      updateCloudStatusBadge('Firebase Cloud Aktif', true);
+      if (manual) showToast('Semua data berjaya diselaraskan ke Firebase.');
       return true;
-    } catch {
-      updateCloudStatusBadge('Ralat Sync Cloud', false);
-      if (manual) showToast('Gagal sambung Cloud. Semak URL, Key & polisi SQL.', 'warn');
+    } catch (err) {
+      const needRules = err && err.code === 'permission-denied';
+      updateCloudStatusBadge(needRules ? 'Perlu Publish Rules' : 'Ralat Sync Firebase', false);
+      if (manual) {
+        showToast(
+          needRules
+            ? 'Akses disekat — sila publish Firestore Rules di Firebase Console.'
+            : 'Gagal hantar ke Firebase. Semak sambungan internet.',
+          'warn'
+        );
+      }
       return false;
     }
   }
 
   async function pullFromCloud(manual = false) {
-    const cfg = getCloudConfig();
-    if (!cfg.url || !cfg.anonKey) {
-      updateCloudStatusBadge('Mod Peranti Sahaja', false);
-      if (manual) showToast('Supabase Cloud belum ditetapkan.', 'warn');
+    const fb = getFb();
+    if (!fb) {
+      updateCloudStatusBadge('Mod Offline', false);
+      if (manual) showToast('Firebase tidak aktif.', 'warn');
       return false;
     }
     try {
-      const res = await fetch(`${cfg.url}/rest/v1/site_state?id=eq.public_site&select=payload,updated_at`, {
-        headers: {
-          apikey: cfg.anonKey,
-          Authorization: `Bearer ${cfg.anonKey}`
-        }
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const rows = await res.json();
-      updateCloudStatusBadge('Cloud Sync Aktif', true);
-      if (Array.isArray(rows) && rows.length && rows[0].payload) {
-        const remote = normalizeState(rows[0].payload);
-        if (manual || remote.updatedAt > state.updatedAt || state.updatedAt === 0) {
-          state = remote;
-          saveState(true);
-          refreshAllViews();
-          if (manual) showToast('Data terkini berjaya ditarik dari Cloud.');
-        }
-      } else if (manual) {
-        await pushToCloud(true);
-      }
+      const data = await fb.pullFullState();
+      applyPulledCloudData(data);
+      updateCloudStatusBadge('Firebase Cloud Aktif', true);
+      if (manual) showToast('Data terkini berjaya ditarik dari Firebase.');
       return true;
-    } catch {
-      updateCloudStatusBadge('Ralat Sync Cloud', false);
-      if (manual) showToast('Gagal tarik data Cloud. Semak sambungan & polisi SQL.', 'warn');
+    } catch (err) {
+      const needRules = err && err.code === 'permission-denied';
+      updateCloudStatusBadge(needRules ? 'Perlu Publish Rules' : 'Ralat Sync Firebase', false);
+      if (manual) {
+        showToast(
+          needRules
+            ? 'Akses disekat — sila publish Firestore Rules di Firebase Console.'
+            : 'Gagal tarik data dari Firebase.',
+          'warn'
+        );
+      }
       return false;
     }
+  }
+
+  function startFirebaseAdminSync(fb) {
+    if (!fb || !fb.getCurrentUser() || fbAdminSubscribed) return;
+    fbAdminSubscribed = true;
+
+    fb.seedIfEmpty(state).then((seeded) => {
+      if (seeded) showToast('Data awal berjaya dimuat naik ke Firebase.');
+    }).catch((err) => {
+      if (err && err.code === 'permission-denied') {
+        updateCloudStatusBadge('Perlu Publish Rules', false);
+      }
+    });
+
+    fb.subscribeAdmin({
+      onBilling: (billing) => {
+        state.business = {
+          ...state.business,
+          bankName: billing.bankName ?? state.business.bankName,
+          bankAccountName: billing.bankAccountName ?? state.business.bankAccountName,
+          bankAccountNo: billing.bankAccountNo ?? state.business.bankAccountNo
+        };
+        saveState(true);
+        populateProfileForm();
+        renderA4Preview();
+        updateCloudStatusBadge('Firebase Cloud Aktif', true);
+      },
+      onDocuments: (docs) => {
+        state.documents = docs;
+        saveState(true);
+        syncMonthSelectors();
+        renderDocHistory();
+        renderDashboard();
+        updateSequenceUI(false);
+        updateCloudStatusBadge('Firebase Cloud Aktif', true);
+      },
+      onBin: (binRows) => {
+        state.bin = binRows;
+        purgeExpiredBinItems(false);
+        saveState(true);
+        renderBin();
+        updateBinBadges();
+      },
+      onAnalytics: (analyticsData) => {
+        state.analytics = analyticsData;
+        saveState(true);
+        renderDashboard();
+      },
+      onError: (_tag, err) => {
+        if (err && err.code === 'permission-denied') {
+          updateCloudStatusBadge('Perlu Publish Rules', false);
+        }
+      }
+    });
+  }
+
+  function initFirebaseBridge() {
+    const fb = getFb();
+    if (!fb || fbInitialized) return;
+    fbInitialized = true;
+
+    const projLbl = document.getElementById('fb-project-id-lbl');
+    if (projLbl && fb.getProjectId()) projLbl.textContent = fb.getProjectId();
+
+    fb.subscribePublic({
+      onConfig: (pubBiz) => {
+        state.business = { ...state.business, ...pubBiz };
+        saveState(true);
+        renderBusinessInfo();
+        renderA4Preview();
+        if (getAdminSession()) {
+          populateProfileForm();
+          populateSettingsForm();
+        }
+        updateCloudStatusBadge('Firebase Cloud Aktif', true);
+      },
+      onPortfolio: (rows, isEmpty) => {
+        if (!isEmpty) {
+          state.portfolio = rows;
+          saveState(true);
+          renderPortfolio();
+          if (getAdminSession()) renderAdminWorkList();
+        }
+        updateCloudStatusBadge('Firebase Cloud Aktif', true);
+      },
+      onReviews: (rows, isEmpty) => {
+        if (!isEmpty) {
+          state.reviews = rows;
+          saveState(true);
+          renderReviews();
+          renderStats();
+          if (getAdminSession()) renderAdminReviewList();
+        }
+        updateCloudStatusBadge('Firebase Cloud Aktif', true);
+      },
+      onError: (_tag, err) => {
+        if (err && err.code === 'permission-denied') {
+          updateCloudStatusBadge('Perlu Publish Rules', false);
+        } else {
+          updateCloudStatusBadge('Mod Offline', false);
+        }
+      }
+    });
+
+    fb.onAuth((user) => {
+      if (user) {
+        const pref = getRememberPref();
+        const remember = pref.remember !== false;
+        const payload = JSON.stringify({ email: user.email || state.adminEmail, remember, firebase: true });
+        if (remember) {
+          localStorage.setItem(SESSION_KEY, payload);
+          sessionStorage.removeItem(SESSION_KEY);
+        } else {
+          sessionStorage.setItem(SESSION_KEY, payload);
+          localStorage.removeItem(SESSION_KEY);
+        }
+        state.adminEmail = user.email || state.adminEmail;
+        startFirebaseAdminSync(fb);
+        if (window.location.hash === '#admin') syncAdminAuthUI();
+      } else {
+        fbAdminSubscribed = false;
+        fb.unsubscribeAdmin();
+        const cur = getAdminSession();
+        if (cur && cur.firebase) {
+          localStorage.removeItem(SESSION_KEY);
+          sessionStorage.removeItem(SESSION_KEY);
+          if (window.location.hash === '#admin') syncAdminAuthUI();
+        }
+      }
+    });
   }
 
   function saveState(skipCloud = false) {
@@ -295,10 +440,6 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
       showToast('Ruang simpanan penuh. Cuba gambar bersaiz kecil.', 'warn');
-    }
-    if (!skipCloud && hasCloudSync()) {
-      clearTimeout(cloudPushTimer);
-      cloudPushTimer = setTimeout(() => { pushToCloud(false); }, 450);
     }
   }
 
@@ -465,18 +606,24 @@
     if (window.location.hash === '#admin') return;
     if (sessionStorage.getItem(VIEW_TRACK_KEY)) return;
     sessionStorage.setItem(VIEW_TRACK_KEY, '1');
-    state.analytics.views.push({ month: currentMonthKey(), ts: Date.now() });
+    const ev = { month: currentMonthKey(), ts: Date.now() };
+    state.analytics.views.push(ev);
     saveState();
+    const fb = getFb();
+    if (fb) fb.logAnalyticsEvent({ type: 'view', month: ev.month, ts: ev.ts, channel: 'web', source: 'Landing Page' });
   }
 
   function recordCustomerReach(channel, source) {
-    state.analytics.reaches.push({
+    const ev = {
       month: currentMonthKey(),
       ts: Date.now(),
       channel: channel || 'whatsapp',
       source: source || 'Landing Page'
-    });
+    };
+    state.analytics.reaches.push(ev);
     saveState();
+    const fb = getFb();
+    if (fb) fb.logAnalyticsEvent({ type: 'reach', ...ev });
   }
 
   /* ======================================================================
@@ -616,12 +763,14 @@
     const targetDocs = state.documents
       .filter((d) => d.doc_type === type && String(d.doc_no || '').toUpperCase().startsWith(prefix))
       .sort((a, b) => String(a.doc_date || '').localeCompare(String(b.doc_date || '')) || String(a.doc_no || '').localeCompare(String(b.doc_no || '')));
+    const fb = getFb();
     targetDocs.forEach((doc, i) => {
       doc.doc_no = formatSeqNo(prefix, i + 1);
       if (draft.id && draft.id === doc.id) {
         draft.doc_no = doc.doc_no;
         document.getElementById('f-doc-no').value = draft.doc_no;
       }
+      if (fb) fbSafe(fb.upsertDocument(doc), 'renumber');
     });
     saveState();
     renderDocHistory();
@@ -1551,11 +1700,17 @@
         }
         pendingDeleteKey = null;
         const found = state.documents.find((d) => d.id === id);
+        let binEntry = null;
         if (found) {
-          moveToBin(found.doc_type === 'QUOTATION' ? 'QUOTATION' : 'INVOICE', found);
+          binEntry = moveToBin(found.doc_type === 'QUOTATION' ? 'QUOTATION' : 'INVOICE', found);
         }
         state.documents = state.documents.filter((d) => d.id !== id);
         saveState();
+        const fb = getFb();
+        if (fb) {
+          if (binEntry) fbSafe(fb.upsertBinItem(binEntry), 'bin');
+          fbSafe(fb.deleteDocument(id), 'doc');
+        }
         syncMonthSelectors();
         renderDocHistory();
         renderDashboard();
@@ -1587,6 +1742,8 @@
       else state.documents.unshift(copy);
     }
     saveState();
+    const fb = getFb();
+    if (fb) fbSafe(fb.upsertDocument(copy), 'doc');
     syncMonthSelectors();
     renderDocHistory();
     renderDashboard();
@@ -1656,28 +1813,37 @@
   }
 
   function populateCloudForm() {
-    const cfg = getCloudConfig();
-    const urlEl = document.getElementById('sync-sb-url');
-    const keyEl = document.getElementById('sync-sb-key');
-    if (urlEl) urlEl.value = cfg.url || '';
-    if (keyEl) keyEl.value = cfg.anonKey || '';
-    if (cfg.url && cfg.anonKey) updateCloudStatusBadge('Cloud Sync Aktif', true);
-    else updateCloudStatusBadge('Mod Peranti Sahaja', false);
+    const fb = getFb();
+    const projLbl = document.getElementById('fb-project-id-lbl');
+    if (projLbl) {
+      projLbl.textContent = (fb && fb.getProjectId()) || (DEFAULTS.firebase && DEFAULTS.firebase.projectId) || 'ss-barokah-electric';
+    }
+    if (fb && fb.getCurrentUser()) {
+      updateCloudStatusBadge('Firebase Cloud Aktif', true);
+    } else if (fb) {
+      updateCloudStatusBadge('Firebase Sedia (Log Masuk)', false);
+    } else {
+      updateCloudStatusBadge('Mod Offline', false);
+    }
   }
 
   /* ======================================================================
      RECYCLE BIN (Sub-Tab Tetapan · 30-Day Auto-Delete · Restore · Filters)
      ====================================================================== */
-  function purgeExpiredBinItems() {
+  function purgeExpiredBinItems(skipCloud = false) {
     if (!Array.isArray(state.bin)) state.bin = [];
-    const before = state.bin.length;
     const now = Date.now();
+    const expiredIds = [];
     state.bin = state.bin.filter((entry) => {
       const ts = new Date(entry && entry.deletedAt ? entry.deletedAt : 0).getTime();
-      return ts > 0 && (now - ts) < BIN_TTL_MS;
+      const alive = ts > 0 && (now - ts) < BIN_TTL_MS;
+      if (!alive && entry && entry.binId) expiredIds.push(entry.binId);
+      return alive;
     });
-    if (state.bin.length !== before) {
-      saveState();
+    if (expiredIds.length) {
+      saveState(skipCloud);
+      const fb = getFb();
+      if (!skipCloud && fb) fbSafe(fb.emptyBinItems(expiredIds), 'bin');
     }
   }
 
@@ -1723,7 +1889,7 @@
       month = item.month || currentMonthKey();
     }
 
-    state.bin.unshift({
+    const entry = {
       binId: `bin-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       kind,
       deletedAt: new Date().toISOString(),
@@ -1732,7 +1898,9 @@
       subtitle,
       thumb,
       payload: clone(item)
-    });
+    };
+    state.bin.unshift(entry);
+    return entry;
   }
 
   function setTetapanSubTab(subTab) {
@@ -1774,23 +1942,28 @@
     state.bin.splice(idx, 1);
 
     const item = clone(entry.payload);
+    const fb = getFb();
     if (entry.kind === 'INVOICE' || entry.kind === 'QUOTATION') {
       if (!state.documents.some((d) => d.id === item.id)) state.documents.unshift(item);
+      if (fb) fbSafe(fb.upsertDocument(item), 'doc');
       syncMonthSelectors();
       renderDocHistory();
       renderDashboard();
       updateSequenceUI(false);
     } else if (entry.kind === 'WORK') {
       if (!state.portfolio.some((w) => w.id === item.id)) state.portfolio.unshift(item);
+      if (fb) fbSafe(fb.upsertPortfolio(item, 0), 'portfolio');
       renderPortfolio();
       renderAdminWorkList();
     } else if (entry.kind === 'REVIEW') {
       if (!state.reviews.some((r) => r.id === item.id)) state.reviews.unshift(item);
+      if (fb) fbSafe(fb.upsertReview(item, 0), 'review');
       renderReviews();
       renderStats();
       renderAdminReviewList();
     }
 
+    if (fb) fbSafe(fb.deleteBinItem(binId), 'bin');
     saveState();
     renderBin();
     updateBinBadges();
@@ -1888,6 +2061,8 @@
         pendingDeleteKey = null;
         state.bin = state.bin.filter((b) => b.binId !== bid);
         saveState();
+        const fb = getFb();
+        if (fb) fbSafe(fb.deleteBinItem(bid), 'bin');
         renderBin();
         updateBinBadges();
         showToast('Item dipadam secara kekal.');
@@ -1964,9 +2139,15 @@
         }
         pendingDeleteKey = null;
         const found = state.portfolio.find((x) => x.id === id);
-        if (found) moveToBin('WORK', found);
+        let binEntry = null;
+        if (found) binEntry = moveToBin('WORK', found);
         state.portfolio = state.portfolio.filter((x) => x.id !== id);
         saveState();
+        const fb = getFb();
+        if (fb) {
+          if (binEntry) fbSafe(fb.upsertBinItem(binEntry), 'bin');
+          fbSafe(fb.deletePortfolio(id), 'portfolio');
+        }
         renderPortfolio();
         renderAdminWorkList();
         renderBin();
@@ -2022,9 +2203,15 @@
         }
         pendingDeleteKey = null;
         const found = state.reviews.find((x) => x.id === id);
-        if (found) moveToBin('REVIEW', found);
+        let binEntry = null;
+        if (found) binEntry = moveToBin('REVIEW', found);
         state.reviews = state.reviews.filter((x) => x.id !== id);
         saveState();
+        const fb = getFb();
+        if (fb) {
+          if (binEntry) fbSafe(fb.upsertBinItem(binEntry), 'bin');
+          fbSafe(fb.deleteReview(id), 'review');
+        }
         renderReviews();
         renderStats();
         renderAdminReviewList();
@@ -2120,15 +2307,16 @@
       });
     }
 
-    document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+    document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('admin-email-input').value.trim().toLowerCase();
       const pass = document.getElementById('admin-pass-input').value.trim();
       const remember = Boolean(document.getElementById('admin-remember-chk')?.checked);
       const err = document.getElementById('admin-login-error');
+      const submitBtn = e.target.querySelector('button[type="submit"]');
 
-      if (email === state.adminEmail.toLowerCase() && pass === state.adminPassword) {
-        const payload = JSON.stringify({ email, remember });
+      const finishLocalSession = (isFb, toastMsg) => {
+        const payload = JSON.stringify({ email, remember, firebase: isFb });
         if (remember) {
           localStorage.setItem(SESSION_KEY, payload);
           sessionStorage.removeItem(SESSION_KEY);
@@ -2138,11 +2326,44 @@
           localStorage.removeItem(SESSION_KEY);
           localStorage.setItem(REMEMBER_KEY, JSON.stringify({ remember: false, email: '', pass: '' }));
         }
+        state.adminEmail = email;
         err.style.display = 'none';
         document.getElementById('admin-pass-input').type = 'password';
         togglePwBtn.innerHTML = '<svg aria-hidden="true"><use href="#i-eye"/></svg>';
         syncAdminAuthUI();
-        showToast(remember ? 'Berjaya log masuk (Ingat saya aktif).' : 'Berjaya log masuk untuk sesi ini.');
+        showToast(toastMsg);
+      };
+
+      const fb = getFb();
+      if (fb) {
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Mengesahkan...'; }
+        try {
+          await fb.signIn(email, pass, remember);
+          finishLocalSession(true, remember ? 'Log masuk Firebase berjaya (Ingat saya aktif).' : 'Log masuk Firebase berjaya.');
+          startFirebaseAdminSync(fb);
+          return;
+        } catch (fbErr) {
+          const code = fbErr && fbErr.code ? fbErr.code : '';
+          if (code === 'auth/network-request-failed' && email === state.adminEmail.toLowerCase() && pass === state.adminPassword) {
+            finishLocalSession(false, 'Log masuk Mod Offline (tiada internet Firebase).');
+            return;
+          }
+          if (code === 'auth/too-many-requests') {
+            err.textContent = 'Terlalu banyak cubaan log masuk. Sila cuba sebentar lagi.';
+          } else if (code === 'auth/network-request-failed') {
+            err.textContent = 'Tiada sambungan internet ke Firebase. Semak rangkaian anda.';
+          } else {
+            err.textContent = 'Email atau kata laluan Firebase tidak tepat. Pastikan akaun didaftarkan di Firebase Authentication.';
+          }
+          err.style.display = 'block';
+          return;
+        } finally {
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Masuk ke Portal Admin'; }
+        }
+      }
+
+      if (email === state.adminEmail.toLowerCase() && pass === state.adminPassword) {
+        finishLocalSession(false, remember ? 'Berjaya log masuk (Ingat saya aktif).' : 'Berjaya log masuk untuk sesi ini.');
       } else {
         err.textContent = 'Email atau password tidak tepat. Cuba semula.';
         err.style.display = 'block';
@@ -2150,7 +2371,12 @@
     });
 
     ['sidebar-logout-btn', 'mob-logout-btn'].forEach((id) => {
-      document.getElementById(id).addEventListener('click', () => {
+      document.getElementById(id).addEventListener('click', async () => {
+        const fb = getFb();
+        if (fb) {
+          try { await fb.signOut(); } catch { /* ignore */ }
+        }
+        fbAdminSubscribed = false;
         localStorage.removeItem(SESSION_KEY);
         sessionStorage.removeItem(SESSION_KEY);
         syncAdminAuthUI();
@@ -2337,6 +2563,8 @@
       draft.bank_account_name = b.bankAccountName;
 
       saveState();
+      const fb = getFb();
+      if (fb) fbSafe(fb.saveBusiness(b), 'business');
       renderBusinessInfo();
       hydrateDraftIntoForm();
       renderA4Preview();
@@ -2349,6 +2577,8 @@
         state.business.logoCustom = '';
         state.business.logoIcon = btn.dataset.iconKey;
         saveState();
+        const fb = getFb();
+        if (fb) fbSafe(fb.saveBusiness(state.business), 'business');
         renderLogoSlots();
         showToast('Ikon syarikat ditukar!');
       });
@@ -2360,6 +2590,8 @@
       try {
         state.business.logoCustom = await compressUploadedImage(file, 320, true);
         saveState();
+        const fb = getFb();
+        if (fb) fbSafe(fb.saveBusiness(state.business), 'business');
         renderLogoSlots();
         showToast('Logo syarikat baharu berjaya dimuat naik!');
       } catch {
@@ -2371,6 +2603,8 @@
       state.business.logoCustom = '';
       state.business.logoIcon = 'bulb';
       saveState();
+      const fb = getFb();
+      if (fb) fbSafe(fb.saveBusiness(state.business), 'business');
       renderLogoSlots();
       showToast('Logo dikembalikan ke ikon asal.');
     });
@@ -2406,31 +2640,20 @@
           return;
         }
         pendingEmptyBin = false;
+        const binIds = state.bin.map((b) => b.binId).filter(Boolean);
         state.bin = [];
         saveState();
+        const fb = getFb();
+        if (fb && binIds.length) fbSafe(fb.emptyBinItems(binIds), 'bin');
         renderBin();
         updateBinBadges();
         showToast('Semua item dalam Bin telah dipadam kekal.');
       });
     }
 
-    // Cloud Sync (Supabase REST) & Backup Export/Import
-    const cloudForm = document.getElementById('cloud-sync-form');
-    if (cloudForm) {
-      cloudForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const url = document.getElementById('sync-sb-url').value.trim().replace(/\/+$/, '');
-        const anonKey = document.getElementById('sync-sb-key').value.trim();
-        if (!url || !anonKey) {
-          localStorage.removeItem(CLOUD_CFG_KEY);
-          updateCloudStatusBadge('Mod Peranti Sahaja', false);
-          showToast('Tetapan Cloud dibersihkan (Mod Peranti Sahaja).');
-          return;
-        }
-        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url, anonKey }));
-        await pushToCloud(true);
-      });
-    }
+    // Firebase Cloud Sync Controls & Manual Backup Export/Import
+    const pushBtn = document.getElementById('sync-push-btn');
+    if (pushBtn) pushBtn.addEventListener('click', () => pushToCloud(true));
     const pullBtn = document.getElementById('sync-pull-btn');
     if (pullBtn) pullBtn.addEventListener('click', () => pullFromCloud(true));
 
@@ -2452,13 +2675,15 @@
         const f = e.target.files[0];
         if (!f) return;
         const reader = new FileReader();
-        reader.onload = () => {
+        reader.onload = async () => {
           try {
             const parsed = JSON.parse(String(reader.result || '{}'));
             state = normalizeState(parsed);
             draft = state.documents.length ? clone(state.documents[0]) : createEmptyDraft('INVOICE');
             saveState();
             refreshAllViews();
+            const fb = getFb();
+            if (fb && fb.getCurrentUser()) await pushToCloud(false);
             showToast('Data backup berjaya diimport & diselaraskan!');
           } catch {
             showToast('Fail backup JSON tidak sah.', 'warn');
@@ -2469,7 +2694,7 @@
       });
     }
 
-    document.getElementById('settings-form').addEventListener('submit', (e) => {
+    document.getElementById('settings-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const b = state.business;
       b.brandTop = document.getElementById('st-brand-top').value.trim().toUpperCase();
@@ -2487,7 +2712,8 @@
 
       const newMail = document.getElementById('st-admin-mail').value.trim();
       const newPass = document.getElementById('st-admin-pass').value.trim();
-      if (newMail) {
+      const fb = getFb();
+      if (newMail && !(fb && fb.getCurrentUser())) {
         state.adminEmail = newMail;
         const cur = getAdminSession();
         if (localStorage.getItem(SESSION_KEY)) {
@@ -2498,8 +2724,21 @@
         document.getElementById('sidebar-admin-email').textContent = newMail;
       }
       if (newPass) {
-        state.adminPassword = newPass;
-        document.getElementById('st-admin-pass').value = '';
+        if (fb && fb.getCurrentUser()) {
+          try {
+            await fb.changePassword(newPass);
+            state.adminPassword = newPass;
+            document.getElementById('st-admin-pass').value = '';
+          } catch (pwErr) {
+            const msg = pwErr && pwErr.code === 'auth/requires-recent-login'
+              ? 'Sila log keluar & log masuk semula sebelum tukar password.'
+              : 'Password Firebase minimum 6 aksara.';
+            showToast(msg, 'warn');
+          }
+        } else {
+          state.adminPassword = newPass;
+          document.getElementById('st-admin-pass').value = '';
+        }
       }
       const pref = getRememberPref();
       if (pref.remember) {
@@ -2515,6 +2754,7 @@
       draft.bank_account_name = b.companyName;
 
       saveState();
+      if (fb) fbSafe(fb.saveBusiness(b), 'business');
       renderBusinessInfo();
       hydrateDraftIntoForm();
       renderA4Preview();
@@ -2527,6 +2767,8 @@
       state = loadState();
       draft = state.documents.length ? clone(state.documents[0]) : createEmptyDraft('INVOICE');
       refreshAllViews();
+      const fb = getFb();
+      if (fb && fb.getCurrentUser()) fbSafe(fb.saveBusiness(state.business), 'business');
       showToast('Tetapan dikembalikan ke asal.');
     });
 
@@ -2576,14 +2818,17 @@
         catch { showToast('Gagal memproses gambar.', 'warn'); return; }
       }
 
+      const fb = getFb();
       if (editWorkId) {
-        const w = state.portfolio.find((x) => x.id === editWorkId);
+        const idx = state.portfolio.findIndex((x) => x.id === editWorkId);
+        const w = idx >= 0 ? state.portfolio[idx] : null;
         if (w) {
           w.title = title;
           w.category = category;
           w.caption = caption;
           if (uploaded) w.image = uploaded;
           else if (urlInput) w.image = urlInput;
+          if (fb) fbSafe(fb.upsertPortfolio(w, idx), 'portfolio');
         }
         saveState();
         renderPortfolio();
@@ -2591,15 +2836,18 @@
         resetWorkForm();
         showToast('Foto galeri dikemas kini.');
       } else {
-        state.portfolio.unshift({
+        const created = {
           id: `proj-${Date.now()}`,
           title,
           category,
           month: currentMonthKey(),
           caption,
-          image: uploaded || urlInput || 'images/kerja-db-board.jpg'
-        });
+          image: uploaded || urlInput || 'images/kerja-db-board.jpg',
+          order: 0
+        };
+        state.portfolio.unshift(created);
         saveState();
+        if (fb) fbSafe(fb.upsertPortfolio(created, 0), 'portfolio');
         syncMonthSelectors();
         renderPortfolio();
         renderAdminWorkList();
@@ -2623,10 +2871,17 @@
       const author = document.getElementById('rev-author-in').value.trim();
       const location = document.getElementById('rev-loc-in').value.trim();
       const text = document.getElementById('rev-text-in').value.trim();
+      const fb = getFb();
 
       if (editRevId) {
-        const r = state.reviews.find((x) => x.id === editRevId);
-        if (r) { r.author = author; r.location = location; r.text = text; }
+        const idx = state.reviews.findIndex((x) => x.id === editRevId);
+        const r = idx >= 0 ? state.reviews[idx] : null;
+        if (r) {
+          r.author = author;
+          r.location = location;
+          r.text = text;
+          if (fb) fbSafe(fb.upsertReview(r, idx), 'review');
+        }
         saveState();
         renderReviews();
         renderStats();
@@ -2634,8 +2889,10 @@
         resetRevForm();
         showToast('Ulasan pelanggan dikemas kini.');
       } else {
-        state.reviews.unshift({ id: `rev-${Date.now()}`, author, location, month: currentMonthKey(), rating: 5, text });
+        const created = { id: `rev-${Date.now()}`, author, location, month: currentMonthKey(), rating: 5, text, order: 0 };
+        state.reviews.unshift(created);
         saveState();
+        if (fb) fbSafe(fb.upsertReview(created, 0), 'review');
         syncMonthSelectors();
         renderReviews();
         renderStats();
@@ -2668,11 +2925,8 @@
       }
     });
 
-    // Auto-Pull Fresh Cloud Data When Returning to Tab
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && hasCloudSync()) {
-        pullFromCloud(false);
-      }
+    window.addEventListener('ss-firebase-ready', () => {
+      initFirebaseBridge();
     });
 
     window.addEventListener('hashchange', () => {
@@ -2692,13 +2946,13 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    purgeExpiredBinItems();
+    purgeExpiredBinItems(true);
     renderAll();
     bindEvents();
     initReveal();
     recordPageView();
     updateBinBadges();
+    initFirebaseBridge();
     if (window.location.hash === '#admin') openAdminView();
-    if (hasCloudSync()) pullFromCloud(false);
   });
 })();

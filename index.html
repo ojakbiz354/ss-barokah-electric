@@ -1121,39 +1121,29 @@
                 </form>
               </div>
 
-              <!-- Cloud Sync (PC 1 ↔ PC 2 ↔ Telefon) & Manual Backup -->
+              <!-- Firebase Real-Time Cloud Sync (PC 1 ↔ PC 2 ↔ Telefon) & Manual Backup -->
               <div class="admin-card">
                 <div class="admin-card-head">
                   <h3 class="admin-card-title" style="display:flex;align-items:center;gap:7px;">
                     <svg class="ico-btn" aria-hidden="true"><use href="#i-cloud"/></svg>
-                    <span>Sync Data Merentas Peranti (PC &amp; Telefon)</span>
+                    <span>Firebase Cloud Sync (PC &amp; Telefon)</span>
                   </h3>
-                  <span class="seq-pill warn" id="cloud-sync-badge">Mod Peranti Sahaja</span>
+                  <span class="seq-pill warn" id="cloud-sync-badge">Menyambung Firebase...</span>
                 </div>
                 <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">
-                  Sambungkan Supabase percuma untuk selaraskan Galeri, Ulasan, Invois, Quotation &amp; Bin secara automatik antara PC 1, PC 2 dan Telefon. Tanpa Cloud, data disimpan pada pelayar peranti semasa sahaja.
+                  Disambungkan ke projek Firebase pelanggan <strong id="fb-project-id-lbl" style="color:var(--navy-sidebar);">ss-barokah-electric</strong>. Semua perubahan Galeri, Ulasan, Invois, Quotation, Tetapan &amp; Bin diselaraskan secara masa nyata (real-time) merentas PC 1, PC 2 dan Telefon.
                 </p>
-                <form id="cloud-sync-form" class="field-grid-2">
-                  <div class="f-group">
-                    <label for="sync-sb-url">Supabase Project URL</label>
-                    <input type="url" id="sync-sb-url" class="f-input" placeholder="https://xxxx.supabase.co">
-                  </div>
-                  <div class="f-group">
-                    <label for="sync-sb-key">Supabase Anon Public Key</label>
-                    <input type="password" id="sync-sb-key" class="f-input" placeholder="eyJhbGciOi...">
-                  </div>
-                  <div class="f-group full" style="flex-direction:row;flex-wrap:wrap;gap:8px;margin-top:2px;">
-                    <button type="submit" class="pill-btn navy" id="sync-save-btn">
-                      <svg class="ico-btn" aria-hidden="true"><use href="#i-cloud"/></svg><span>Simpan &amp; Sync Cloud</span>
-                    </button>
-                    <button type="button" class="pill-btn" id="sync-pull-btn">Tarik dari Cloud</button>
-                    <button type="button" class="pill-btn" id="sync-export-btn">Eksport Backup</button>
-                    <label class="pill-btn" for="sync-import-file" style="cursor:pointer;">
-                      <span>Import Backup</span>
-                      <input type="file" id="sync-import-file" accept="application/json" style="display:none;">
-                    </label>
-                  </div>
-                </form>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                  <button type="button" class="pill-btn navy" id="sync-push-btn">
+                    <svg class="ico-btn" aria-hidden="true"><use href="#i-cloud"/></svg><span>Hantar ke Firebase</span>
+                  </button>
+                  <button type="button" class="pill-btn" id="sync-pull-btn">Tarik dari Firebase</button>
+                  <button type="button" class="pill-btn" id="sync-export-btn">Eksport Backup</button>
+                  <label class="pill-btn" for="sync-import-file" style="cursor:pointer;">
+                    <span>Import Backup</span>
+                    <input type="file" id="sync-import-file" accept="application/json" style="display:none;">
+                  </label>
+                </div>
               </div>
             </div>
 
@@ -1229,6 +1219,7 @@
   </div>
 
   <script src="config.js"></script>
+  <script type="module" src="firebase-sync.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

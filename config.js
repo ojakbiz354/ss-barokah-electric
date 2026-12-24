@@ -31,9 +31,14 @@ window.SS_BAROKAH_CONFIG = {
     logoCustom: ''
   },
 
-  supabase: {
-    url: '',
-    anonKey: ''
+  firebase: {
+    apiKey: 'AIzaSyAFWsoabYZNuNxT6WrxM3L-nMpi0uejrKI',
+    authDomain: 'ss-barokah-electric.firebaseapp.com',
+    projectId: 'ss-barokah-electric',
+    storageBucket: 'ss-barokah-electric.firebasestorage.app',
+    messagingSenderId: '583410243138',
+    appId: '1:583410243138:web:b2ea6913765016048dffdb',
+    measurementId: 'G-485S1PNG1N'
   },
 
   defaultAdminEmail: 'admin@ssbarokah.com',

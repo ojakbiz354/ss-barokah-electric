@@ -1,0 +1,504 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — SS Barokah Electrical Enterprise
+// Firebase Project: ss-barokah-electric
+// ===============================================================
+//
+// Authentication Model:
+//   - Firebase Auth (Email/Password) is used exclusively by the
+//     business owner / admin(s). Public sign-up and anonymous auth
+//     are disabled; admin accounts are provisioned manually in the
+//     Firebase Console.
+//   - Therefore, any authenticated non-anonymous Firebase Auth user
+//     is treated as an admin (`isAdmin()`).
+//   - Hardening note: If non-admin Firebase Auth accounts are ever
+//     enabled in the future, upgrade `isAdmin()` to require a
+//     custom claim (e.g., `request.auth.token.admin == true`).
+//
+// Collection: site_public
+// Document ID: 'config'
+// Access: Public `get` (for 'config' only); Admin-only `list`, `create`, `update`, `delete`
+// Fields:
+//   - brandTop: string (required, 1..80 chars)
+//   - brandSub: string (optional, 0..80 chars)
+//   - companyName: string (required, 1..160 chars)
+//   - contactName: string (optional, 0..160 chars)
+//   - phoneDisplay: string (optional, 0..40 chars)
+//   - phoneHref: string (optional, 0..40 chars)
+//   - whatsappNumber: string (optional, 0..30 chars)
+//   - email: string (optional, empty or valid email, <= 160 chars) - public business contact
+//   - ratingText: string (optional, 0..120 chars)
+//   - areaHeadline: string (optional, 0..120 chars)
+//   - areaSummary: string (optional, 0..240 chars)
+//   - heroSubtitle: string (optional, 0..500 chars)
+//   - hoursLabel: string (optional, 0..80 chars)
+//   - hoursDetail: string (optional, 0..400 chars)
+//   - defaultWaMessage: string (optional, 0..500 chars)
+//   - ssmNo: string (optional, 0..80 chars)
+//   - managerRole: string (optional, 0..80 chars)
+//   - signatureText: string (optional, 0..120 chars)
+//   - managerName: string (optional, 0..160 chars)
+//   - address: string (optional, 0..400 chars)
+//   - logoIcon: string (optional, 0..40 chars)
+//   - logoCustom: string (optional, empty or image data URL / URL / relative images/ path, <= 500000 chars)
+//   - updatedAt: number (>= 0) or timestamp (optional)
+//
+// Collection: site_private
+// Document ID: 'billing'
+// Access: Admin-only `read`, `create`, `update`, `delete` (Public DENIED)
+// Fields:
+//   - bankName: string (optional, 0..120 chars)
+//   - bankAccountName: string (optional, 0..160 chars)
+//   - bankAccountNo: string (optional, 0..80 chars)
+//   - updatedAt: number (>= 0) or timestamp (optional)
+//
+// Collection: portfolio
+// Document ID: {itemId}
+// Access: Public `read`; Admin-only `create`, `update`, `delete`
+// Fields:
+//   - id: string (required, immutable, 1..100 chars, must equal itemId)
+//   - title: string (required, 1..160 chars)
+//   - category: string (required, 1..80 chars)
+//   - month: string (optional, empty or YYYY-MM)
+//   - image: string (required, 1..700000 chars, data:image/..., https://, http://, or images/...)
+//   - caption: string (optional, 0..1000 chars)
+//   - order: number (optional, 0..1000000)
+//   - updatedAt: number (>= 0) or timestamp (optional)
+//
+// Collection: reviews
+// Document ID: {reviewId}
+// Access: Public `read`; Admin-only `create`, `update`, `delete`
+// Fields:
+//   - id: string (required, immutable, 1..100 chars, must equal reviewId)
+//   - author: string (required, 1..120 chars)
+//   - location: string (optional, 0..120 chars)
+//   - month: string (optional, empty or YYYY-MM)
+//   - rating: int (required, 1..5)
+//   - text: string (required, 1..2000 chars)
+//   - order: number (optional, 0..1000000)
+//   - updatedAt: number (>= 0) or timestamp (optional)
+//
+// Collection: documents
+// Document ID: {docId}
+// Access: Admin-only `read`, `create`, `update`, `delete` (Public DENIED - contains client PII & billing)
+// Fields:
+//   - id: string (required, immutable, 1..100 chars, must equal docId)
+//   - doc_type: string (required, 'INVOICE' | 'QUOTATION')
+//   - doc_no: string (required, 1..60 chars)
+//   - doc_date: string (optional, empty or YYYY-MM-DD)
+//   - client_name: string (required, 1..200 chars)
+//   - client_phone: string (optional, 0..60 chars)
+//   - client_address: string (optional, 0..1000 chars)
+//   - site_title: string (optional, 0..200 chars)
+//   - site_phone: string (optional, 0..60 chars)
+//   - site_address: string (optional, 0..1000 chars)
+//   - items: list (required, <= 100 line-item maps { desc, price, qty })
+//   - tax_pct: number (optional, 0..100)
+//   - discount_rm: number (optional, 0..100000000)
+//   - deposit_rm: number (optional, 0..100000000)
+//   - bank_name: string (optional, 0..120 chars)
+//   - bank_account_no: string (optional, 0..80 chars)
+//   - bank_account_name: string (optional, 0..160 chars)
+//   - terms: string (optional, 0..3000 chars)
+//   - signature_text: string (optional, 0..120 chars)
+//   - manager_name: string (optional, 0..160 chars)
+//   - updatedAt: number (>= 0) or timestamp (optional)
+//
+// Collection: bin
+// Document ID: {binId}
+// Access: Admin-only `read`, `create`, `update`, `delete` (Public DENIED - contains deleted PII docs)
+// Fields:
+//   - binId: string (required, immutable, 1..100 chars, must equal binId)
+//   - kind: string (required, immutable, 'INVOICE' | 'QUOTATION' | 'WORK' | 'REVIEW')
+//   - deletedAt: string (ISO 8601) | number (> 0) | timestamp (required, immutable)
+//   - month: string (optional, empty or YYYY-MM)
+//   - title: string (optional, 0..300 chars)
+//   - subtitle: string (optional, 0..500 chars)
+//   - thumb: string (optional, empty or valid image source <= 700000 chars)
+//   - payload: map (required, <= 30 keys)
+//   - updatedAt: number (>= 0) or timestamp (optional)
+//
+// Collection: analytics_events
+// Document ID: {eventId}
+// Access: Public `create` ONLY (strict schema); Admin-only `read`, `delete`; `update` DENIED
+// Fields:
+//   - type: string (required, 'view' | 'reach')
+//   - month: string (required, YYYY-MM)
+//   - ts: number (required, > 0 && <= 9999999999999)
+//   - channel: string (required, 'web' | 'whatsapp' | 'call')
+//   - source: string (required, 0..80 chars)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Authenticated non-anonymous Firebase Auth user
+    function isAuthenticated() {
+      return request.auth != null &&
+             (!('firebase' in request.auth.token) ||
+              !('sign_in_provider' in request.auth.token.firebase) ||
+              request.auth.token.firebase.sign_in_provider != 'anonymous');
+    }
+
+    // Admin check: only manually provisioned owner/admin accounts exist in Firebase Auth
+    function isAdmin() {
+      return isAuthenticated();
+    }
+
+    // Standard ownership helpers (retained for future extensibility)
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+             request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+             request.resource.data.uid == resource.data.uid;
+    }
+
+    // Schema & immutability helpers
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // String & format validators
+    function validStringLength(data, field, minLen, maxLen) {
+      return field in data &&
+             data[field] is string &&
+             data[field].size() >= minLen &&
+             data[field].size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+             (data[field] is string &&
+              data[field].size() >= minLen &&
+              data[field].size() <= maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() <= 160 &&
+             email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidOptionalEmail(data, field) {
+      return !(field in data) ||
+             data[field] == '' ||
+             isValidEmail(data[field]);
+    }
+
+    function isValidMonthKey(val) {
+      return val is string && val.matches("^\\d{4}-\\d{2}$");
+    }
+
+    function isValidOptionalMonthKey(data, field) {
+      return !(field in data) ||
+             data[field] == '' ||
+             isValidMonthKey(data[field]);
+    }
+
+    function isValidOptionalIsoDate(data, field) {
+      return !(field in data) ||
+             data[field] == '' ||
+             (data[field] is string && data[field].matches("^\\d{4}-\\d{2}-\\d{2}$"));
+    }
+
+    function isValidIsoTimestampString(dateStr) {
+      return dateStr is string &&
+             dateStr.size() <= 40 &&
+             dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    function isValidOptionalUpdatedAt(data) {
+      return !('updatedAt' in data) ||
+             (data.updatedAt is number && data.updatedAt >= 0 && data.updatedAt <= 9999999999999) ||
+             data.updatedAt is timestamp;
+    }
+
+    function isValidOptionalNumberRange(data, field, minVal, maxVal) {
+      return !(field in data) ||
+             (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    // Validates image source using O(1) prefix slices (avoids RE2 overhead on large base64 data URLs)
+    // Allows data:image/..., https://..., http://..., or relative images/... without path traversal
+    function isValidImageSource(src, maxLen) {
+      return src is string &&
+             src.size() >= 1 &&
+             src.size() <= maxLen &&
+             (
+               (src.size() >= 11 && src[0:11] == 'data:image/') ||
+               (src.size() >= 8 && src[0:8] == 'https://') ||
+               (src.size() >= 7 && src[0:7] == 'http://') ||
+               (src.size() >= 7 && src[0:7] == 'images/' && src.size() <= 260 && !src.matches(".*\\.\\..*"))
+             );
+    }
+
+    function isValidOptionalImageSource(data, field, maxLen) {
+      return !(field in data) ||
+             data[field] == '' ||
+             isValidImageSource(data[field], maxLen);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update rules)
+    // ===============================================================
+
+    function isValidSitePublicConfig(data) {
+      return hasOnlyAllowedFields([
+               'brandTop', 'brandSub', 'companyName', 'contactName',
+               'phoneDisplay', 'phoneHref', 'whatsappNumber', 'email',
+               'ratingText', 'areaHeadline', 'areaSummary', 'heroSubtitle',
+               'hoursLabel', 'hoursDetail', 'defaultWaMessage', 'ssmNo',
+               'managerRole', 'signatureText', 'managerName', 'address',
+               'logoIcon', 'logoCustom', 'updatedAt'
+             ]) &&
+             hasRequiredFields(['brandTop', 'companyName']) &&
+             validStringLength(data, 'brandTop', 1, 80) &&
+             isValidOptionalString(data, 'brandSub', 0, 80) &&
+             validStringLength(data, 'companyName', 1, 160) &&
+             isValidOptionalString(data, 'contactName', 0, 160) &&
+             isValidOptionalString(data, 'phoneDisplay', 0, 40) &&
+             isValidOptionalString(data, 'phoneHref', 0, 40) &&
+             isValidOptionalString(data, 'whatsappNumber', 0, 30) &&
+             isValidOptionalEmail(data, 'email') &&
+             isValidOptionalString(data, 'ratingText', 0, 120) &&
+             isValidOptionalString(data, 'areaHeadline', 0, 120) &&
+             isValidOptionalString(data, 'areaSummary', 0, 240) &&
+             isValidOptionalString(data, 'heroSubtitle', 0, 500) &&
+             isValidOptionalString(data, 'hoursLabel', 0, 80) &&
+             isValidOptionalString(data, 'hoursDetail', 0, 400) &&
+             isValidOptionalString(data, 'defaultWaMessage', 0, 500) &&
+             isValidOptionalString(data, 'ssmNo', 0, 80) &&
+             isValidOptionalString(data, 'managerRole', 0, 80) &&
+             isValidOptionalString(data, 'signatureText', 0, 120) &&
+             isValidOptionalString(data, 'managerName', 0, 160) &&
+             isValidOptionalString(data, 'address', 0, 400) &&
+             isValidOptionalString(data, 'logoIcon', 0, 40) &&
+             isValidOptionalImageSource(data, 'logoCustom', 500000) &&
+             isValidOptionalUpdatedAt(data);
+    }
+
+    function isValidSitePrivateBilling(data) {
+      return hasOnlyAllowedFields([
+               'bankName', 'bankAccountName', 'bankAccountNo', 'updatedAt'
+             ]) &&
+             isValidOptionalString(data, 'bankName', 0, 120) &&
+             isValidOptionalString(data, 'bankAccountName', 0, 160) &&
+             isValidOptionalString(data, 'bankAccountNo', 0, 80) &&
+             isValidOptionalUpdatedAt(data);
+    }
+
+    function isValidPortfolioItem(data, itemId) {
+      return hasOnlyAllowedFields([
+               'id', 'title', 'category', 'month', 'image', 'caption', 'order', 'updatedAt'
+             ]) &&
+             hasRequiredFields(['id', 'title', 'category', 'image']) &&
+             validStringLength(data, 'id', 1, 100) &&
+             data.id == itemId &&
+             validStringLength(data, 'title', 1, 160) &&
+             validStringLength(data, 'category', 1, 80) &&
+             isValidOptionalMonthKey(data, 'month') &&
+             isValidImageSource(data.image, 700000) &&
+             isValidOptionalString(data, 'caption', 0, 1000) &&
+             isValidOptionalNumberRange(data, 'order', 0, 1000000) &&
+             isValidOptionalUpdatedAt(data);
+    }
+
+    function isValidReview(data, reviewId) {
+      return hasOnlyAllowedFields([
+               'id', 'author', 'location', 'month', 'rating', 'text', 'order', 'updatedAt'
+             ]) &&
+             hasRequiredFields(['id', 'author', 'rating', 'text']) &&
+             validStringLength(data, 'id', 1, 100) &&
+             data.id == reviewId &&
+             validStringLength(data, 'author', 1, 120) &&
+             isValidOptionalString(data, 'location', 0, 120) &&
+             isValidOptionalMonthKey(data, 'month') &&
+             data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+             validStringLength(data, 'text', 1, 2000) &&
+             isValidOptionalNumberRange(data, 'order', 0, 1000000) &&
+             isValidOptionalUpdatedAt(data);
+    }
+
+    function isValidLineItem(item) {
+      return item is map &&
+             item.keys().hasOnly(['desc', 'price', 'qty']) &&
+             item.keys().hasAll(['desc', 'price', 'qty']) &&
+             item.desc is string && item.desc.size() <= 500 &&
+             item.price is number && item.price >= 0 && item.price <= 100000000 &&
+             item.qty is number && item.qty >= 0 && item.qty <= 100000;
+    }
+
+    function isValidBusinessDocument(data, docId) {
+      return hasOnlyAllowedFields([
+               'id', 'doc_type', 'doc_no', 'doc_date',
+               'client_name', 'client_phone', 'client_address',
+               'site_title', 'site_phone', 'site_address',
+               'items', 'tax_pct', 'discount_rm', 'deposit_rm',
+               'bank_name', 'bank_account_no', 'bank_account_name',
+               'terms', 'signature_text', 'manager_name', 'updatedAt'
+             ]) &&
+             hasRequiredFields(['id', 'doc_type', 'doc_no', 'client_name', 'items']) &&
+             validStringLength(data, 'id', 1, 100) &&
+             data.id == docId &&
+             data.doc_type in ['INVOICE', 'QUOTATION'] &&
+             validStringLength(data, 'doc_no', 1, 60) &&
+             isValidOptionalIsoDate(data, 'doc_date') &&
+             validStringLength(data, 'client_name', 1, 200) &&
+             isValidOptionalString(data, 'client_phone', 0, 60) &&
+             isValidOptionalString(data, 'client_address', 0, 1000) &&
+             isValidOptionalString(data, 'site_title', 0, 200) &&
+             isValidOptionalString(data, 'site_phone', 0, 60) &&
+             isValidOptionalString(data, 'site_address', 0, 1000) &&
+             data.items is list && data.items.size() <= 100 &&
+             (data.items.size() == 0 || isValidLineItem(data.items[0])) &&
+             isValidOptionalNumberRange(data, 'tax_pct', 0, 100) &&
+             isValidOptionalNumberRange(data, 'discount_rm', 0, 100000000) &&
+             isValidOptionalNumberRange(data, 'deposit_rm', 0, 100000000) &&
+             isValidOptionalString(data, 'bank_name', 0, 120) &&
+             isValidOptionalString(data, 'bank_account_no', 0, 80) &&
+             isValidOptionalString(data, 'bank_account_name', 0, 160) &&
+             isValidOptionalString(data, 'terms', 0, 3000) &&
+             isValidOptionalString(data, 'signature_text', 0, 120) &&
+             isValidOptionalString(data, 'manager_name', 0, 160) &&
+             isValidOptionalUpdatedAt(data);
+    }
+
+    function isValidBinEntry(data, binId) {
+      return hasOnlyAllowedFields([
+               'binId', 'kind', 'deletedAt', 'month',
+               'title', 'subtitle', 'thumb', 'payload', 'updatedAt'
+             ]) &&
+             hasRequiredFields(['binId', 'kind', 'deletedAt', 'payload']) &&
+             validStringLength(data, 'binId', 1, 100) &&
+             data.binId == binId &&
+             data.kind in ['INVOICE', 'QUOTATION', 'WORK', 'REVIEW'] &&
+             (isValidIsoTimestampString(data.deletedAt) ||
+              (data.deletedAt is number && data.deletedAt > 0 && data.deletedAt <= 9999999999999) ||
+              data.deletedAt is timestamp) &&
+             isValidOptionalMonthKey(data, 'month') &&
+             isValidOptionalString(data, 'title', 0, 300) &&
+             isValidOptionalString(data, 'subtitle', 0, 500) &&
+             isValidOptionalImageSource(data, 'thumb', 700000) &&
+             data.payload is map && data.payload.keys().size() <= 30 &&
+             isValidOptionalUpdatedAt(data);
+    }
+
+    function isValidAnalyticsEvent(data) {
+      return hasOnlyAllowedFields(['type', 'month', 'ts', 'channel', 'source']) &&
+             hasRequiredFields(['type', 'month', 'ts', 'channel', 'source']) &&
+             data.type in ['view', 'reach'] &&
+             isValidMonthKey(data.month) &&
+             data.ts is number && data.ts > 0 && data.ts <= 9999999999999 &&
+             data.channel in ['web', 'whatsapp', 'call'] &&
+             data.source is string && data.source.size() <= 80;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. Public Business Profile & Landing Page Configuration
+    //    Sensitive banking details are separated into site_private/billing.
+    match /site_public/{docId} {
+      allow get: if docId == 'config' || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+                       docId == 'config' &&
+                       isValidSitePublicConfig(request.resource.data);
+      allow update: if isAdmin() &&
+                       docId == 'config' &&
+                       isValidSitePublicConfig(request.resource.data);
+      allow delete: if isAdmin() && docId == 'config';
+    }
+
+    // 2. Private Business Billing / Banking Configuration (Admin-only)
+    match /site_private/{docId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() &&
+                       docId == 'billing' &&
+                       isValidSitePrivateBilling(request.resource.data);
+      allow update: if isAdmin() &&
+                       docId == 'billing' &&
+                       isValidSitePrivateBilling(request.resource.data);
+      allow delete: if isAdmin() && docId == 'billing';
+    }
+
+    // 3. Public Portfolio / Work Gallery (Public read, Admin write)
+    match /portfolio/{itemId} {
+      allow read: if true;
+      allow create: if isAdmin() &&
+                       isValidPortfolioItem(request.resource.data, itemId);
+      allow update: if isAdmin() &&
+                       isValidPortfolioItem(request.resource.data, itemId) &&
+                       areImmutableFieldsUnchanged(['id']);
+      allow delete: if isAdmin();
+    }
+
+    // 4. Public Customer Reviews (Public read, Admin write)
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isAdmin() &&
+                       isValidReview(request.resource.data, reviewId);
+      allow update: if isAdmin() &&
+                       isValidReview(request.resource.data, reviewId) &&
+                       areImmutableFieldsUnchanged(['id']);
+      allow delete: if isAdmin();
+    }
+
+    // 5. Private Invoices & Quotations (Strictly Admin-only)
+    match /documents/{docId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() &&
+                       isValidBusinessDocument(request.resource.data, docId);
+      allow update: if isAdmin() &&
+                       isValidBusinessDocument(request.resource.data, docId) &&
+                       areImmutableFieldsUnchanged(['id']);
+      allow delete: if isAdmin();
+    }
+
+    // 6. 30-Day Recycle Bin (Strictly Admin-only)
+    match /bin/{binId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() &&
+                       isValidBinEntry(request.resource.data, binId);
+      allow update: if isAdmin() &&
+                       isValidBinEntry(request.resource.data, binId) &&
+                       areImmutableFieldsUnchanged(['binId', 'kind', 'deletedAt']);
+      allow delete: if isAdmin();
+    }
+
+    // 7. Visitor Analytics Events (Public write-only with strict schema; Admin read/delete)
+    match /analytics_events/{eventId} {
+      allow read: if isAdmin();
+      allow create: if isValidAnalyticsEvent(request.resource.data);
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // 8. Default Deny-All Fallback
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
