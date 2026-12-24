@@ -137,6 +137,23 @@
     <symbol id="i-chev-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
       <polyline points="9 18 15 12 9 6"/>
     </symbol>
+    <symbol id="i-admin-login" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2.5l7.5 3.2v5.8c0 4.8-3.2 8.7-7.5 10-4.3-1.3-7.5-5.2-7.5-10V5.7L12 2.5Z"/>
+      <circle cx="12" cy="9.5" r="2.3"/>
+      <path d="M8.5 15.8a3.8 3.8 0 0 1 7 0"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="3 6 5 6 21 6"/>
+      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+      <path d="M10 11v6"/><path d="M14 11v6"/>
+      <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+    </symbol>
+    <symbol id="i-restore" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>
+    </symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17.5 19H9a5 5 0 1 1 .9-9.9A6 6 0 0 1 21 12.5a3.5 3.5 0 0 1-3.5 6.5Z"/>
+    </symbol>
   </svg>
 
   <!-- ====================================================================
@@ -162,13 +179,9 @@
           </div>
 
           <div class="top-actions">
-            <a href="tel:+60125753177" class="top-phone" id="top-phone-link" title="Telefon SS BAROKAH ELECTRIC">
-              <svg aria-hidden="true"><use href="#i-phone"/></svg>
-              <span id="top-phone-text">012-575 3177</span>
-            </a>
-            <a href="https://wa.me/60125753177" target="_blank" rel="noopener noreferrer" class="top-wa-icon" id="top-wa-link" aria-label="WhatsApp 012-575 3177" title="WhatsApp 012-575 3177">
-              <svg aria-hidden="true"><use href="#i-wa"/></svg>
-            </a>
+            <button type="button" class="top-admin-btn" id="top-admin-btn" aria-label="Log Masuk Portal Admin" title="Portal Admin">
+              <svg aria-hidden="true"><use href="#i-admin-login"/></svg>
+            </button>
           </div>
         </nav>
 
@@ -286,10 +299,11 @@
     <div class="dock" id="mobile-dock" aria-label="Tindakan pantas telefon">
       <a href="https://wa.me/60125753177" target="_blank" rel="noopener noreferrer" class="dock-wa" id="dock-wa-btn">
         <svg aria-hidden="true"><use href="#i-wa"/></svg>
-        <span id="dock-wa-label">WhatsApp Sekarang</span>
+        <span id="dock-wa-label">WhatsApp</span>
       </a>
       <a href="tel:+60125753177" class="dock-call" id="dock-call-btn" aria-label="Telefon 012-575 3177">
         <svg aria-hidden="true"><use href="#i-phone"/></svg>
+        <span id="dock-call-text">012-575 3177</span>
       </a>
     </div>
   </div>
@@ -410,16 +424,17 @@
           </nav>
         </div>
 
-        <!-- Compact Footer: Tetapan + Keluar (No Lihat Website!) -->
+        <!-- Compact Footer: Online Admin Aktif + Side-by-side Tetapan & Keluar -->
         <div class="sidebar-footer">
           <div class="admin-active-card">
-            <div class="admin-active-label">ADMIN AKTIF</div>
+            <div class="admin-active-label"><span class="online-dot" aria-hidden="true"></span><span>ADMIN AKTIF</span></div>
             <div class="admin-active-email" id="sidebar-admin-email">admin@ssbarokah.com</div>
           </div>
           <div class="sb-foot-actions">
-            <button type="button" class="sb-mini-btn" data-admin-tab="tetapan" title="Tetapan Syarikat & Logo">
+            <button type="button" class="sb-mini-btn" data-admin-tab="tetapan" title="Tetapan & Bin">
               <svg aria-hidden="true"><use href="#i-gear"/></svg>
               <span class="sb-mini-lbl">Tetapan</span>
+              <span class="nav-count-badge" id="sb-tetapan-badge" style="display:none;">0</span>
             </button>
             <button type="button" class="sb-mini-btn logout" id="sidebar-logout-btn" title="Keluar Akaun">
               <svg aria-hidden="true"><use href="#i-logout"/></svg>
@@ -439,8 +454,9 @@
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
-          <button type="button" class="mob-icon-btn mob-gear-btn" data-admin-tab="tetapan" aria-label="Tetapan Syarikat" title="Tetapan Syarikat">
+          <button type="button" class="mob-icon-btn mob-gear-btn" data-admin-tab="tetapan" aria-label="Tetapan & Bin" title="Tetapan & Bin">
             <svg aria-hidden="true"><use href="#i-gear"/></svg>
+            <span class="nav-count-badge" id="mob-tetapan-badge" style="display:none;">0</span>
           </button>
           <button type="button" class="mob-icon-btn logout" id="mob-logout-btn" aria-label="Keluar Akaun" title="Keluar Akaun">
             <svg aria-hidden="true"><use href="#i-logout"/></svg>
@@ -946,6 +962,15 @@
                   <label for="work-caption-in">Keterangan Ringkas (Pilihan)</label>
                   <input type="text" id="work-caption-in" class="f-input" placeholder="Ringkasan kerja yang dijalankan">
                 </div>
+                <div class="f-group full" id="work-preview-wrap" style="display:none;">
+                  <div class="work-preview-box">
+                    <img id="work-preview-img" src="" alt="Pratinjau gambar">
+                    <div class="work-preview-meta">
+                      <strong id="work-preview-title">Pratinjau Gambar</strong>
+                      <span id="work-preview-hint">Gambar ini akan dipaparkan selepas disimpan.</span>
+                    </div>
+                  </div>
+                </div>
                 <div class="f-group full" style="flex-direction:row;gap:8px;">
                   <button type="submit" class="pill-btn navy" id="work-submit-btn"><svg class="ico-btn" aria-hidden="true"><use href="#i-plus"/></svg><span>Tambah Foto</span></button>
                   <button type="button" class="pill-btn" id="work-cancel-btn" style="display:none;">Batal Edit</button>
@@ -983,101 +1008,180 @@
             <div class="crud-grid-2" id="admin-review-list"></div>
           </section>
 
-          <!-- TAB 5: TETAPAN SYARIKAT, LOGO & OWNER -->
+          <!-- TAB 5: TETAPAN SYARIKAT, SYNC & BIN -->
           <section class="admin-panel no-print" id="panel-tetapan">
-            <div class="admin-card">
-              <div class="admin-card-head">
-                <h3 class="admin-card-title">Ikon &amp; Logo Syarikat</h3>
-              </div>
-              <div class="logo-preview-row">
-                <div class="logo-big-preview" data-logo-target="settings"></div>
-                <div style="flex:1;min-width:220px;">
-                  <div style="font-weight:800;color:var(--navy-sidebar);margin-bottom:4px;">Logo Aktif Syarikat</div>
-                  <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">Logo ini akan bertukar serta-merta pada Sidebar, Skrin Login, Cetakan A4 Invois &amp; Landing Page.</div>
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <label class="pill-btn navy" for="set-logo-file" style="cursor:pointer;">
-                      <svg class="ico-btn" aria-hidden="true"><use href="#i-upload"/></svg>
-                      <span>Muat Naik Logo (PNG/JPG/SVG)</span>
-                      <input type="file" id="set-logo-file" accept="image/*" style="display:none;">
-                    </label>
-                    <button type="button" class="pill-btn" id="btn-reset-logo">Guna Ikon Asal</button>
+            <!-- Sub-tab Switcher inside Tetapan -->
+            <div class="tetapan-subtabs" id="tetapan-subtabs" role="tablist" aria-label="Sub-tab Tetapan" data-active-idx="0">
+              <span class="tsub-slider" aria-hidden="true"></span>
+              <button type="button" class="tsub-btn active" data-tetapan-tab="company" role="tab" aria-selected="true">
+                <svg class="ico-btn" aria-hidden="true"><use href="#i-gear"/></svg>
+                <span>Syarikat &amp; Sync</span>
+              </button>
+              <button type="button" class="tsub-btn" data-tetapan-tab="bin" role="tab" aria-selected="false">
+                <svg class="ico-btn" aria-hidden="true"><use href="#i-trash"/></svg>
+                <span>Bin</span>
+                <span class="bin-count-pill" id="bin-subtab-badge">0</span>
+              </button>
+            </div>
+
+            <!-- Sub-pane 0: Syarikat, Logo, Owner & Cloud Sync -->
+            <div class="tetapan-pane active" id="tetapan-pane-company">
+              <div class="admin-card">
+                <div class="admin-card-head">
+                  <h3 class="admin-card-title">Ikon &amp; Logo Syarikat</h3>
+                </div>
+                <div class="logo-preview-row">
+                  <div class="logo-big-preview" data-logo-target="settings"></div>
+                  <div style="flex:1;min-width:220px;">
+                    <div style="font-weight:800;color:var(--navy-sidebar);margin-bottom:4px;">Logo Aktif Syarikat</div>
+                    <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">Logo ini akan bertukar serta-merta pada Sidebar, Skrin Login, Cetakan A4 Invois &amp; Landing Page.</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                      <label class="pill-btn navy" for="set-logo-file" style="cursor:pointer;">
+                        <svg class="ico-btn" aria-hidden="true"><use href="#i-upload"/></svg>
+                        <span>Muat Naik Logo (PNG/JPG/SVG)</span>
+                        <input type="file" id="set-logo-file" accept="image/*" style="display:none;">
+                      </label>
+                      <button type="button" class="pill-btn" id="btn-reset-logo">Guna Ikon Asal</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="f-group">
+                  <label>Atau Pilih Ikon Siap:</label>
+                  <div class="icon-choices" id="icon-choices">
+                    <button type="button" class="icon-choice active" data-icon-key="bulb"><svg class="ico-btn" aria-hidden="true"><use href="#i-bulb"/></svg><span>Mentol Petir</span></button>
+                    <button type="button" class="icon-choice" data-icon-key="bolt"><svg class="ico-btn" aria-hidden="true"><use href="#i-bolt"/></svg><span>Petir Elektrik</span></button>
+                    <button type="button" class="icon-choice" data-icon-key="wrench"><svg class="ico-btn" aria-hidden="true"><use href="#i-wrench"/></svg><span>Kontraktor</span></button>
+                    <button type="button" class="icon-choice" data-icon-key="home"><svg class="ico-btn" aria-hidden="true"><use href="#i-home"/></svg><span>Renovation</span></button>
                   </div>
                 </div>
               </div>
-              <div class="f-group">
-                <label>Atau Pilih Ikon Siap:</label>
-                <div class="icon-choices" id="icon-choices">
-                  <button type="button" class="icon-choice active" data-icon-key="bulb"><svg class="ico-btn" aria-hidden="true"><use href="#i-bulb"/></svg><span>Mentol Petir</span></button>
-                  <button type="button" class="icon-choice" data-icon-key="bolt"><svg class="ico-btn" aria-hidden="true"><use href="#i-bolt"/></svg><span>Petir Elektrik</span></button>
-                  <button type="button" class="icon-choice" data-icon-key="wrench"><svg class="ico-btn" aria-hidden="true"><use href="#i-wrench"/></svg><span>Kontraktor</span></button>
-                  <button type="button" class="icon-choice" data-icon-key="home"><svg class="ico-btn" aria-hidden="true"><use href="#i-home"/></svg><span>Renovation</span></button>
+
+              <div class="admin-card">
+                <div class="admin-card-head">
+                  <h3 class="admin-card-title">Butiran Syarikat &amp; Pemilik (Owner)</h3>
                 </div>
+                <form id="settings-form" class="field-grid-2">
+                  <div class="f-group">
+                    <label for="st-brand-top">Nama Jenama (Baris Atas)</label>
+                    <input type="text" id="st-brand-top" class="f-input" required>
+                  </div>
+                  <div class="f-group">
+                    <label for="st-brand-sub">Sub-Jenama (Baris Bawah)</label>
+                    <input type="text" id="st-brand-sub" class="f-input" required>
+                  </div>
+                  <div class="f-group">
+                    <label for="st-company">Nama Penuh Syarikat (Rasmi)</label>
+                    <input type="text" id="st-company" class="f-input" required>
+                  </div>
+                  <div class="f-group">
+                    <label for="st-ssm">No. Pendaftaran SSM (Pilihan)</label>
+                    <input type="text" id="st-ssm" class="f-input" placeholder="Contoh: 202403123456 (SA0123456-X)">
+                  </div>
+                  <div class="f-group">
+                    <label for="st-owner">Nama Paparan / PIC (WhatsApp)</label>
+                    <input type="text" id="st-owner" class="f-input" required>
+                  </div>
+                  <div class="f-group">
+                    <label for="st-mgr">Nama Pengurus (Cetakan Invois)</label>
+                    <input type="text" id="st-mgr" class="f-input" required>
+                  </div>
+                  <div class="f-group">
+                    <label for="st-role">Jawatan (Atas Tandatangan)</label>
+                    <input type="text" id="st-role" class="f-input" placeholder="PENGURUSAN / ACCOUNT MANAGER">
+                  </div>
+                  <div class="f-group">
+                    <label for="st-sign">Teks Tandatangan (Tulisan Sambung)</label>
+                    <input type="text" id="st-sign" class="f-input" required>
+                  </div>
+                  <div class="f-group">
+                    <label for="st-area">Kawasan Liputan Utama (Hero)</label>
+                    <input type="text" id="st-area" class="f-input" required>
+                  </div>
+                  <div class="f-group">
+                    <label for="st-admin-mail">Email Login Admin</label>
+                    <input type="email" id="st-admin-mail" class="f-input" required>
+                  </div>
+                  <div class="f-group full">
+                    <label for="st-hero-sub">Ayat Pengenalan Hero</label>
+                    <textarea id="st-hero-sub" class="f-textarea" rows="2"></textarea>
+                  </div>
+                  <div class="f-group full">
+                    <label for="st-addr">Alamat Syarikat (Footer Invois)</label>
+                    <input type="text" id="st-addr" class="f-input">
+                  </div>
+                  <div class="f-group full">
+                    <label for="st-admin-pass">Tukar Password Login Admin (biarkan kosong jika kekal)</label>
+                    <input type="password" id="st-admin-pass" class="f-input" placeholder="Password baharu">
+                  </div>
+                  <div class="f-group full" style="margin-top:4px;">
+                    <button type="submit" class="pill-btn green" style="width:fit-content;padding:11px 24px;">
+                      <svg class="ico-btn" aria-hidden="true"><use href="#i-save"/></svg><span>Simpan Semua Tetapan Syarikat</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Cloud Sync (PC 1 ↔ PC 2 ↔ Telefon) & Manual Backup -->
+              <div class="admin-card">
+                <div class="admin-card-head">
+                  <h3 class="admin-card-title" style="display:flex;align-items:center;gap:7px;">
+                    <svg class="ico-btn" aria-hidden="true"><use href="#i-cloud"/></svg>
+                    <span>Sync Data Merentas Peranti (PC &amp; Telefon)</span>
+                  </h3>
+                  <span class="seq-pill warn" id="cloud-sync-badge">Mod Peranti Sahaja</span>
+                </div>
+                <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">
+                  Sambungkan Supabase percuma untuk selaraskan Galeri, Ulasan, Invois, Quotation &amp; Bin secara automatik antara PC 1, PC 2 dan Telefon. Tanpa Cloud, data disimpan pada pelayar peranti semasa sahaja.
+                </p>
+                <form id="cloud-sync-form" class="field-grid-2">
+                  <div class="f-group">
+                    <label for="sync-sb-url">Supabase Project URL</label>
+                    <input type="url" id="sync-sb-url" class="f-input" placeholder="https://xxxx.supabase.co">
+                  </div>
+                  <div class="f-group">
+                    <label for="sync-sb-key">Supabase Anon Public Key</label>
+                    <input type="password" id="sync-sb-key" class="f-input" placeholder="eyJhbGciOi...">
+                  </div>
+                  <div class="f-group full" style="flex-direction:row;flex-wrap:wrap;gap:8px;margin-top:2px;">
+                    <button type="submit" class="pill-btn navy" id="sync-save-btn">
+                      <svg class="ico-btn" aria-hidden="true"><use href="#i-cloud"/></svg><span>Simpan &amp; Sync Cloud</span>
+                    </button>
+                    <button type="button" class="pill-btn" id="sync-pull-btn">Tarik dari Cloud</button>
+                    <button type="button" class="pill-btn" id="sync-export-btn">Eksport Backup</button>
+                    <label class="pill-btn" for="sync-import-file" style="cursor:pointer;">
+                      <span>Import Backup</span>
+                      <input type="file" id="sync-import-file" accept="application/json" style="display:none;">
+                    </label>
+                  </div>
+                </form>
               </div>
             </div>
 
-            <div class="admin-card">
-              <div class="admin-card-head">
-                <h3 class="admin-card-title">Butiran Syarikat &amp; Pemilik (Owner)</h3>
+            <!-- Sub-pane 1: Bin (Auto-Padam 30 Hari + Restore) -->
+            <div class="tetapan-pane" id="tetapan-pane-bin">
+              <div class="bin-info-banner">
+                <div class="bin-info-left">
+                  <svg class="ico-btn" aria-hidden="true"><use href="#i-trash"/></svg>
+                  <span>Item yang dipadam disimpan di sini dan akan <strong>dipadam kekal secara automatik selepas 30 hari</strong>.</span>
+                </div>
+                <button type="button" class="pill-btn bin-empty-btn" id="bin-empty-all-btn" style="display:none;">Kosongkan Bin</button>
               </div>
-              <form id="settings-form" class="field-grid-2">
-                <div class="f-group">
-                  <label for="st-brand-top">Nama Jenama (Baris Atas)</label>
-                  <input type="text" id="st-brand-top" class="f-input" required>
+
+              <div class="month-filter-bar compact-mf">
+                <div class="mf-left">
+                  <span class="mf-icon"><svg class="ico-btn" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+                  <span class="mf-label">Bulan:</span>
+                  <select class="mf-select" id="bin-month-select" aria-label="Tapis bin mengikut bulan"></select>
                 </div>
-                <div class="f-group">
-                  <label for="st-brand-sub">Sub-Jenama (Baris Bawah)</label>
-                  <input type="text" id="st-brand-sub" class="f-input" required>
+                <div class="mf-quick">
+                  <button type="button" class="mf-chip active" data-bin-type="ALL">Semua</button>
+                  <button type="button" class="mf-chip" data-bin-type="INVOICE">Invois</button>
+                  <button type="button" class="mf-chip" data-bin-type="QUOTATION">Quotation</button>
+                  <button type="button" class="mf-chip" data-bin-type="OTHER">Galeri / Ulasan</button>
                 </div>
-                <div class="f-group">
-                  <label for="st-company">Nama Penuh Syarikat (Rasmi)</label>
-                  <input type="text" id="st-company" class="f-input" required>
-                </div>
-                <div class="f-group">
-                  <label for="st-ssm">No. Pendaftaran SSM (Pilihan)</label>
-                  <input type="text" id="st-ssm" class="f-input" placeholder="Contoh: 202403123456 (SA0123456-X)">
-                </div>
-                <div class="f-group">
-                  <label for="st-owner">Nama Paparan / PIC (WhatsApp)</label>
-                  <input type="text" id="st-owner" class="f-input" required>
-                </div>
-                <div class="f-group">
-                  <label for="st-mgr">Nama Pengurus (Cetakan Invois)</label>
-                  <input type="text" id="st-mgr" class="f-input" required>
-                </div>
-                <div class="f-group">
-                  <label for="st-role">Jawatan (Atas Tandatangan)</label>
-                  <input type="text" id="st-role" class="f-input" placeholder="PENGURUSAN / ACCOUNT MANAGER">
-                </div>
-                <div class="f-group">
-                  <label for="st-sign">Teks Tandatangan (Tulisan Sambung)</label>
-                  <input type="text" id="st-sign" class="f-input" required>
-                </div>
-                <div class="f-group">
-                  <label for="st-area">Kawasan Liputan Utama (Hero)</label>
-                  <input type="text" id="st-area" class="f-input" required>
-                </div>
-                <div class="f-group">
-                  <label for="st-admin-mail">Email Login Admin</label>
-                  <input type="email" id="st-admin-mail" class="f-input" required>
-                </div>
-                <div class="f-group full">
-                  <label for="st-hero-sub">Ayat Pengenalan Hero</label>
-                  <textarea id="st-hero-sub" class="f-textarea" rows="2"></textarea>
-                </div>
-                <div class="f-group full">
-                  <label for="st-addr">Alamat Syarikat (Footer Invois)</label>
-                  <input type="text" id="st-addr" class="f-input">
-                </div>
-                <div class="f-group full">
-                  <label for="st-admin-pass">Tukar Password Login Admin (biarkan kosong jika kekal)</label>
-                  <input type="password" id="st-admin-pass" class="f-input" placeholder="Password baharu">
-                </div>
-                <div class="f-group full" style="margin-top:4px;">
-                  <button type="submit" class="pill-btn green" style="width:fit-content;padding:11px 24px;">
-                    <svg class="ico-btn" aria-hidden="true"><use href="#i-save"/></svg><span>Simpan Semua Tetapan Syarikat</span>
-                  </button>
-                </div>
-              </form>
+              </div>
+
+              <div class="bin-list" id="bin-list"></div>
             </div>
           </section>
         </div>

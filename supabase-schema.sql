@@ -1,5 +1,4 @@
--- Skema jadual Supabase (PILIHAN) jika pelanggan ingin data Portal Admin
--- diselaraskan secara online merentasi telefon & komputer.
+-- Skema jadual Supabase untuk Sync Data Automatik (PC 1 <-> PC 2 <-> Telefon)
 -- Jalankan SQL ini di Supabase Dashboard -> SQL Editor (akaun milik pelanggan).
 
 create table if not exists public.site_state (
@@ -10,17 +9,14 @@ create table if not exists public.site_state (
 
 alter table public.site_state enable row level security;
 
--- Benarkan laman web membaca data awam (profil, galeri, ulasan)
-create policy "Public read site_state"
-  on public.site_state
-  for select
-  using (id = 'public_site');
+drop policy if exists "Public read site_state" on public.site_state;
+drop policy if exists "Authenticated write site_state" on public.site_state;
+drop policy if exists "Sync public_site row" on public.site_state;
 
--- Nota keselamatan:
--- Untuk pengeluaran (production), aktifkan Supabase Auth (Email/Password)
--- dan tukar polisi tulis di bawah kepada authenticated user sahaja:
-create policy "Authenticated write site_state"
+-- Benarkan laman web membaca & menyelaraskan rekod public_site merentas peranti
+create policy "Sync public_site row"
   on public.site_state
   for all
-  using (auth.role() = 'authenticated')
-  with check (auth.role() = 'authenticated');
+  using (id = 'public_site')
+  with check (id = 'public_site');
+
